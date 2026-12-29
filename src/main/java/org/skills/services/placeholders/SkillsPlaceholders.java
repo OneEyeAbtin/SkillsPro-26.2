@@ -211,10 +211,13 @@ public enum SkillsPlaceholders {
             case PARTY_RANK:
                 return info.hasParty() ? info.getRank().toString() : "";
             case ACTIVE_COOLDOWN:
-                int timeLeft = (int) Math.ceil(info.getCooldownTimeLeft());
+                long timeLeft = info.getCooldownTimeLeft();
 
                 if (timeLeft <= 0) return SkillsConfig.ACTIONBAR_COOLDOWN_READY.parse(info.getOfflinePlayer());
-                return SkillsConfig.ACTIONBAR_COOLDOWN_NOT_READY.parse(info.getOfflinePlayer(), "%time%", (int) Math.ceil(timeLeft / 1000D));
+                String timeText = timeLeft < 2000L
+                        ? String.format(Locale.ENGLISH, "%.1f", timeLeft / 1000.0)
+                        : String.valueOf((int) Math.ceil(timeLeft / 1000.0));
+                return SkillsConfig.ACTIONBAR_COOLDOWN_NOT_READY.parse(info.getOfflinePlayer(), "%time%", timeText);
             case LAST_ABILITY_COOLDOWN:
                 if (info.getLastAbilityUsed() == null) return 0;
                 return (int) info.getLastAbilityUsed().getCooldown(info);

@@ -5,7 +5,7 @@ sound: BLOCK_ENDER_CHEST_OPEN
 options:
   swordsman:
     name: "&bSwordsman"
-    material: DIAMOND_SWORD
+    material: IRON_SWORD
     materials:
       # Ignore this, it doesn't do anything.
       DIAMOND_SWORD: "%skills_level% > 5"
@@ -160,7 +160,7 @@ options:
       &3Level&8: &e%level%
       &3Cost&8: &e%cost%
     sound: ENTITY_BAT_AMBIENT
-    posx: 3
+    posx: 2
     posy: 4
   priest:
     name: "&2Priest"
@@ -231,11 +231,11 @@ options:
       &3Level&8: &e%level%
       &3Cost&8: &e%cost%
     sound: ENTITY_ENDERMAN_SCREAM
-    posx: 7
+    posx: 8
     posy: 4
   vergil:
     name: "&b&lVergil"
-    material: NETHERITE_SWORD
+    material: DIAMOND_SWORD
     lore: |-
       &3The Alpha and the Omega.
       &3Master of the Yamato, spatial slashes,
@@ -254,8 +254,8 @@ options:
       &3Cost&8: &e%cost%
     sound: ENTITY_PLAYER_ATTACK_SWEEP
     flags: [ HIDE_ATTRIBUTES ]
-    posx: 5
-    posy: 4
+    posx: 2
+    posy: 2
   dragoon:
     name: "&6&lDragoon"
     material: DIAMOND_SPEAR
@@ -277,8 +277,8 @@ options:
       &3Cost&8: &e%cost%
     sound: ITEM_TRIDENT_THROW
     flags: [ HIDE_ATTRIBUTES ]
-    posx: 2
-    posy: 4
+    posx: 6
+    posy: 2
   titan:
     name: "&c&lTitan"
     material: MACE
@@ -301,11 +301,34 @@ options:
     sound: ITEM_MACE_SMASH_GROUND_HEAVY
     flags: [ HIDE_ATTRIBUTES ]
     posx: 8
-    posy: 4
+    posy: 2
+  dante:
+    name: "&4&lDante"
+    material: NETHERITE_SWORD
+    lore: |-
+      &cThe Legendary Devil Hunter.
+      &cMaster of Rebellion, Ebony & Ivory,
+      &cRoyal Guard, Trickster, and Sin Devil Trigger.
+
+      &e&lStrength
+      &2Stylish combo chains build Style Rank (D→SSS)
+      &2for up to +35% damage, counter-blasts & demon wings.
+
+      &e&lWeakness
+      &cTaking unguarded hits drops your Style Rank.
+      &cRewards aggressive switching & Royal Guard timing.
+
+      &3Required Level&8: &e%required-level%
+      &3Level&8: &e%level%
+      &3Cost&8: &e%cost%
+    sound: ENTITY_BLAZE_SHOOT
+    flags: [ HIDE_ATTRIBUTES ]
+    posx: 4
+    posy: 2
   black-glass:
     name: ''
     material: BLACK_STAINED_GLASS_PANE
-    slots: [ 0, 2, 6, 8, 10, 16, 18, 26, 36, 44, 46, 52 ]
+    slots: [ 0, 2, 6, 8, 11, 13, 15, 18, 26, 29, 31, 33, 36, 44, 46, 52 ]
   red-glass:
     name: ''
     material: RED_STAINED_GLASS_PANE
@@ -313,4 +336,4 @@ options:
   gray-glass:
     name: ''
     material: GRAY_STAINED_GLASS_PANE
-    slots: [ 3, 4, 5, 11, 12, 13, 14, 15, 19, 25, 38, 39, 40, 41, 42, 48, 49, 50 ]
+    slots: [ 3, 4, 5, 19, 25, 38, 39, 40, 41, 42, 48, 49, 50 ]

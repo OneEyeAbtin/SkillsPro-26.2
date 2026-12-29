@@ -4,12 +4,12 @@
 
 # SKILLSPRO 26.2
 
-**Next-Generation Minecraft 26.2 RPG Class & Combo Engine — Featuring Vergil, Dragoon & Titan**
+**Next-Generation Minecraft 26.2 RPG Class & Combo Engine — Featuring Vergil, Dante, Dragoon & Titan**
 
 [![Purpur 26.2](https://img.shields.io/badge/Purpur-26.2-00e5ff?style=for-the-badge&logo=minecraft&logoColor=white&labelColor=0d1117)](https://purpurmc.org/)
 [![Java 25](https://img.shields.io/badge/Java-25_LTS-f59e0b?style=for-the-badge&logo=openjdk&logoColor=white&labelColor=0d1117)](https://adoptium.net/)
-[![Classes](https://img.shields.io/badge/Classes-12_Total_(3_New)-a855f7?style=for-the-badge&labelColor=0d1117)](#-class-showcase)
-[![Abilities](https://img.shields.io/badge/New_Abilities-26_Custom-ff2a85?style=for-the-badge&labelColor=0d1117)](#-ability--keybind-reference)
+[![Classes](https://img.shields.io/badge/Classes-13_Total_(4_New)-a855f7?style=for-the-badge&labelColor=0d1117)](#-class-showcase)
+[![Abilities](https://img.shields.io/badge/New_Abilities-35_Custom-ff2a85?style=for-the-badge&labelColor=0d1117)](#-ability--keybind-reference)
 [![Release](https://img.shields.io/badge/Download-v20.0.0--26.2-2bd999?style=for-the-badge&logo=github&logoColor=white&labelColor=0d1117)](https://github.com/OneEyeAbtin/SkillsPro-26.2/releases/tag/v20.0.0-26.2)
 
 <br/>
@@ -21,7 +21,7 @@
 ---
 
 > [!NOTE]
-> **Upstream Attribution:** Built on top of the open-source [CryptoMorin/SkillsPro](https://github.com/CryptoMorin/SkillsPro) (`v20.0.0`) RPG engine. This fork modernizes the toolchain for **Purpur / Paper 26.2** on **Java 25**, finishes the incomplete **Vergil** combat kit, and introduces two ground-up classes engineered for modern Minecraft weaponry: **Dragoon** (all 7 native `26.2` Spears) and **Titan** (Mace + Wind Charge + Elytra Dive).
+> **Upstream Attribution:** Built on top of the open-source [CryptoMorin/SkillsPro](https://github.com/CryptoMorin/SkillsPro) (`v20.0.0`) RPG engine. This fork modernizes the toolchain for **Purpur / Paper 26.2** on **Java 25**, completes **Vergil**, adds **Dante** (DMC Style Rank BossBar + 9 abilities), **Dragoon** (all 7 native `26.2` Spears), **Titan** (Mace + Wind Charge + Elytra Dive), and introduces **13 Mythic Class Weapons** (`/skill shop`) with **-50% Class Skill Cooldowns** and **custom geometric particle auras**.
 
 ---
 
@@ -76,6 +76,30 @@ Three bespoke high-mobility combat classes engineered with live resource BossBar
 
 ---
 
+### 🔥 Dante — *The Legendary Devil Hunter (DMC Style Rank Engine)*
+`Stats: STR / DEX` · `Max HP: up to 64` · `Weapons: Wooden → Netherite Swords`
+
+| Ability | Keybind | Unlock | Cooldown | Energy | Combat Mechanics |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Style Rank** *(Passive)* | — | Lv. 0 | — | Passive | Live DMC Style BossBar (`D → C → B → A → S → SS → SSS`); grants Speed/Strength & up to **+35% damage at SSS** |
+| **Ebony & Ivory** | `R` | Lv. 1 | `1.0–2.2s` | `2` | Rapid `3–6` alternating dark/ivory twin-pistol raycast shots (`24–44m`) juggling foes midair |
+| **Trickster Dash** | `Q` | Lv. 3 | `1.5–4.0s` | `2` | Crimson flash-dash forward or midair **Sky Star** jump (`Sneak+Q`/airborne) with brief Resistance & fall immunity |
+| **Stinger** | `L-R` | Lv. 5 | `2.5–6.0s` | `5` | High-speed Rebellion lunging drill thrust piercing enemies in a crimson spiral with heavy knockback |
+| **Drive / Overdrive** | `F-L` | Lv. 8 | `3.0–7.0s` | `6` | Launches `2–3` piercing crimson shockwave crescents (`16–31m`) slicing through all mobs in a line |
+| **Royal Guard** | `F-R` | Lv. 11 | `4.0–8.0s` | `5` | Golden-red guard stance (`1.6–2.85s`) blocking `75–95%` damage and blasting back an explosive **Royal Release** counter |
+| **Million Stab** | `L-L-R` | Lv. 15 | `3.5–7.5s` | `6` | Blinding flurry of `5–9` rapid crimson thrusts ending in an explosive knockback finisher |
+| **Sword Formation** | `F-S` | Lv. 20 | `10–22s` | `9` | Summons `4` orbiting Devil Swords (`10–22.5s`) automatically launching piercing crimson lances at nearby foes |
+| **Sin Devil Trigger** *(Ult)* | `L-L-L-R` | Lv. 30 | `25–45s` | `18` | Unfurls giant crimson-obsidian Demon Wings, grants Speed & Resistance, and unleashes a **5-wave Judgment storm** (`10–16m`) |
+
+---
+
+### ⚔️ Mythic Class Armory (`/skill shop`)
+Every single one of the **13 classes** has a bespoke Unbreakable Mythic Weapon in `/skill shop` (**Yamato**, **Rebellion**, **Gungnir**, **Mjolnir**, **Excalibur**, **Aegis Breaker**, **Starfall Crossbow**, **Staff of the Astral Spire**, **Solar Flare Scepter**, **Seraphim Crosier**, **Crimson Fang**, **Void Maw Cleaver**, **Twinlight Astral Blade**) featuring:
+- **-50% Skill Cooldown Reduction** *(only when holding YOUR matching class's weapon — works on every keybind including `Q` and `F`)*
+- **Custom Geometric Particle Auras** *(boot-level sigils, behind-the-back Demon Wings, halos, and tectonic floor rings — never blocks first-person view)*
+
+---
+
 ### 🐉 Dragoon — *Supersonic Native 26.2 Spear Lancer*
 `Stats: DEX / STR` · `Max HP: up to 56` · `Weapons: WOODEN / STONE / COPPER / IRON / GOLDEN / DIAMOND / NETHERITE_SPEAR`
 
@@ -108,22 +132,23 @@ Three bespoke high-mobility combat classes engineered with live resource BossBar
 | **Cataclysm** *(Ult)* | `L-L-L-R` | Lv. 25 | `25–45s` | `18` | Sky-shattering orbital mace meteor drop obliterating a `9.5–14m` radius in layered sonic rings |
 
 <details>
-<summary><b>📋 Full 12-Class Roster (9 Classic + 3 New 26.2 Classes)</b></summary>
+<summary><b>📋 Full 13-Class Roster (9 Classic + 4 New Classes)</b></summary>
 
 | # | Class | Archetype | Status |
 | :-: | :--- | :--- | :--- |
-| 1 | **Vergil** | Spatial Swordmaster (Katana / Concentration) | 🆕 Completed & Expanded |
-| 2 | **Dragoon** | Aerial Spear Lancer (All 7 Native 26.2 Spears) | 🆕 Built from Scratch |
-| 3 | **Titan** | Wind-Charged Mace & Elytra Diver | 🆕 Built from Scratch |
-| 4 | **Swordsman** | Classic Blade Fighter | ✅ 26.2 Verified |
-| 5 | **Juggernaut** | Heavy Tank / Shield Bruiser | ✅ 26.2 Verified |
-| 6 | **Arbalist** | Precision Crossbow / Ranged Marksman | ✅ 26.2 Verified |
-| 7 | **Mage** | Arcane Spellcaster | ✅ 26.2 Verified |
-| 8 | **Firemage** | Pyromancer / Area Burn | ✅ 26.2 Verified |
-| 9 | **Priest** | Holy Support / Healer | ✅ 26.2 Verified |
-| 10 | **Vampire** | Lifesteal Blood Assassin | ✅ 26.2 Verified |
-| 11 | **Devourer** | Void Predator / Sustain | ✅ 26.2 Verified |
-| 12 | **Eidolon** | Dual-Form Light & Dark Shapeshifter | ✅ 26.2 Verified |
+| 1 | **Vergil** | Spatial Swordmaster (Yamato / Concentration) | 🆕 Completed & Expanded |
+| 2 | **Dante** | Devil Hunter (Rebellion / Style Rank `D→SSS`) | 🆕 Built from Scratch |
+| 3 | **Dragoon** | Aerial Spear Lancer (All 7 Native 26.2 Spears) | 🆕 Built from Scratch |
+| 4 | **Titan** | Wind-Charged Mace & Elytra Diver | 🆕 Built from Scratch |
+| 5 | **Swordsman** | Classic Blade Fighter | ✅ 26.2 Verified |
+| 6 | **Juggernaut** | Heavy Tank / Shield Bruiser | ✅ 26.2 Verified |
+| 7 | **Arbalist** | Precision Crossbow / Ranged Marksman | ✅ 26.2 Verified |
+| 8 | **Mage** | Arcane Spellcaster | ✅ 26.2 Verified |
+| 9 | **Firemage** | Pyromancer / Area Burn | ✅ 26.2 Verified |
+| 10 | **Priest** | Holy Support / Healer | ✅ 26.2 Verified |
+| 11 | **Vampire** | Lifesteal Blood Assassin | ✅ 26.2 Verified |
+| 12 | **Devourer** | Void Predator / Sustain | ✅ 26.2 Verified |
+| 13 | **Eidolon** | Dual-Form Light & Dark Shapeshifter | ✅ 26.2 Verified |
 
 </details>
 

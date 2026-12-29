@@ -8,6 +8,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.skills.api.events.SkillActiveStateChangeEvent;
 import org.skills.data.managers.SkilledPlayer;
+import org.skills.managers.MythicWeaponAuraManager;
 import org.skills.main.SkillsConfig;
 import org.skills.main.locale.MessageHandler;
 import org.skills.services.manager.ServiceHandler;
@@ -70,7 +71,11 @@ public abstract class ActiveAbility extends Ability {
 
     public double getCooldown(SkilledPlayer info) {
         String cooldown = getOptions(info).getString("activation.cooldown");
-        return super.getAbsoluteScaling(info, cooldown);
+        double cd = super.getAbsoluteScaling(info, cooldown);
+        if (MythicWeaponAuraManager.isHoldingMatchingClassWeapon(info)) {
+            cd *= 0.5;
+        }
+        return cd;
     }
 
     public void sendMessage(Player player, String message, Object... edits) {
@@ -95,7 +100,7 @@ public abstract class ActiveAbility extends Ability {
 
         info.setEnergy(info.getEnergy() - getEnergy(info));
         if (!AbilityManager.getCooldownExcempts().contains(player.getUniqueId()))
-            info.setCooldown((long) getCooldown(info) * 1000L);
+            info.setCooldown(Math.round(getCooldown(info) * 1000.0));
 
         sendMessage(player, getAbilityActivated(info));
         return info;

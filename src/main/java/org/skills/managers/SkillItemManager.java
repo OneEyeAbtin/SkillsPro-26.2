@@ -33,6 +33,10 @@ public final class SkillItemManager implements Listener {
     public static final String SKILL_ITEM = "Skill_Item";
     private static final String XP = "SKILLS_XP";
 
+    public SkillItemManager() {
+        MythicWeaponAuraManager.start(SkillsPro.get());
+    }
+
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void proj(ProjectileLaunchEvent event) {
         Projectile bottle = event.getEntity();

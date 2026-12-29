@@ -33,6 +33,7 @@ import org.skills.main.SkillsPro;
 import org.skills.main.locale.MessageHandler;
 import org.skills.managers.SkillItemManager;
 import org.skills.managers.resurrect.LastBreath;
+import org.skills.managers.MythicWeaponAuraManager;
 import org.skills.services.manager.ServiceHandler;
 import org.skills.types.SkillScaling;
 import org.skills.utils.LocationUtils;
@@ -198,12 +199,22 @@ public class AbilityListener implements Listener {
 
     @EventHandler
     public void onQ(PlayerDropItemEvent event) {
-        if (activate(event.getPlayer(), KeyBinding.DROP)) event.setCancelled(true);
+        MythicWeaponAuraManager.setPendingItem(event.getItemDrop().getItemStack());
+        try {
+            if (activate(event.getPlayer(), KeyBinding.DROP)) event.setCancelled(true);
+        } finally {
+            MythicWeaponAuraManager.clearPendingItem();
+        }
     }
 
     @EventHandler
     public void onF(PlayerSwapHandItemsEvent event) {
-        if (activate(event.getPlayer(), KeyBinding.SWITCH)) event.setCancelled(true);
+        MythicWeaponAuraManager.setPendingItem(event.getOffHandItem());
+        try {
+            if (activate(event.getPlayer(), KeyBinding.SWITCH)) event.setCancelled(true);
+        } finally {
+            MythicWeaponAuraManager.clearPendingItem();
+        }
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)

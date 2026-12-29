@@ -2,6 +2,7 @@ package org.skills.abilities;
 
 import org.bukkit.Bukkit;
 import org.skills.abilities.arbalist.*;
+import org.skills.abilities.dante.*;
 import org.skills.abilities.devourer.*;
 import org.skills.abilities.dragoon.*;
 import org.skills.abilities.eidolon.*;
@@ -131,7 +132,17 @@ public final class AbilityManager {
                 new TitanSeismicFissure(),
                 new TitanJuggernautAegis(),
                 new TitanTectonicLeap(),
-                new TitanCataclysm()
+                new TitanCataclysm(),
+
+                new DantePassive(),
+                new DanteEbonyIvory(),
+                new DanteTricksterDash(),
+                new DanteStinger(),
+                new DanteDrive(),
+                new DanteRoyalGuard(),
+                new DanteMillionStab(),
+                new DanteSwordFormation(),
+                new DanteSinDevilTrigger()
         };
 
         Arrays.stream(abilities)
