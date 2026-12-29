@@ -1,0 +1,117 @@
+name: "Titan"
+commands-to-perform-upon-select: [ ]
+commands-to-perform-upon-change: [ ]
+max-health: min(24 + (lvl / 2), 68)
+max-level: 100
+required-level: 0
+cost: 0
+energy: mana
+max-energy: lvl + 25
+energy-regen: 1 + 0.05 * lvl
+stats: [ STR, DEF ]
+
+abilities:
+  titan-passive:
+    required-level: 0
+    max-level: 3
+    cost: 100 * (lvl + 1)
+    radius: 2.8 + (lvl * 0.6)
+    shockwave-damage: 2.5 + (lvl * 1.0) + (str * 0.15)
+    fall-reduction: min(70 + (lvl * 7), 90)
+    energy-on-hit: 1.5 + (lvl * 0.5)
+  wind-burst:
+    required-level: 1
+    max-level: 5
+    cost: 80 * (lvl + 1)
+    damage: 4 + (lvl * 1.1) + (str * 0.15)
+    launch-power: 1.25 + (lvl * 0.08)
+    radius: 3.0 + (lvl * 0.35)
+    activation:
+      key: R
+      energy: 3
+      cooldown: max(3.5 - (lvl * 0.3), 1.5)
+      items: [ MACE ]
+  elytra-dive:
+    required-level: 3
+    max-level: 5
+    cost: 120 * (lvl + 1)
+    damage: 10 + (lvl * 2.5) + (str * 0.35)
+    radius: 3.8 + (lvl * 0.45)
+    speed: 1.5 + (lvl * 0.1)
+    activation:
+      key: FS
+      energy: 6
+      cooldown: max(7 - (lvl * 0.6), 3.5)
+      items: [ MACE ]
+  gravity-well:
+    required-level: 4
+    max-level: 5
+    cost: 110 * (lvl + 1)
+    radius: 7 + (lvl * 0.9)
+    damage: 2 + (lvl * 0.8) + (str * 0.12)
+    pull-power: 0.62 + (lvl * 0.06)
+    activation:
+      key: Q
+      energy: 5
+      cooldown: max(9 - (lvl * 0.6), 5)
+      items: [ MACE ]
+  armor-shatter:
+    required-level: 7
+    max-level: 5
+    cost: 130 * (lvl + 1)
+    damage: 7 + (lvl * 2.0) + (str * 0.3)
+    bonus-percent: 20 + (lvl * 4)
+    duration: 4.5 + (lvl * 0.6)
+    range: 4.2 + (lvl * 0.3)
+    activation:
+      key: LR
+      energy: 6
+      cooldown: max(8 - (lvl * 0.5), 4)
+      items: [ MACE ]
+  seismic-fissure:
+    required-level: 11
+    max-level: 5
+    cost: 150 * (lvl + 1)
+    damage: 7 + (lvl * 1.8) + (str * 0.28)
+    range: 10 + (lvl * 1.2)
+    knockup: 0.65 + (lvl * 0.05)
+    activation:
+      key: FL
+      energy: 6
+      cooldown: max(8 - (lvl * 0.5), 4.5)
+      items: [ MACE ]
+  juggernaut-aegis:
+    required-level: 15
+    max-level: 5
+    cost: 180 * (lvl + 1)
+    duration: 4 + (lvl * 0.7)
+    reflect-damage: 3.5 + (lvl * 1.2) + (def * 0.2)
+    activation:
+      key: FR
+      energy: 6
+      cooldown: max(14 - (lvl * 1.0), 8)
+      items: [ MACE ]
+  tectonic-leap:
+    required-level: 19
+    max-level: 5
+    cost: 220 * (lvl + 1)
+    damage: 9 + (lvl * 2.2) + (str * 0.35)
+    radius: 5.0 + (lvl * 0.6)
+    power: 1.3 + (lvl * 0.1)
+    height: 1.05 + (lvl * 0.08)
+    activation:
+      key: LLR
+      energy: 8
+      cooldown: max(5.5 - (lvl * 0.35), 3)
+      items: [ MACE ]
+  cataclysm:
+    required-level: 25
+    max-level: 3
+    cost: 500 * (lvl + 1)
+    damage: 18 + (lvl * 5.5) + (str * 0.55)
+    radius: 9.5 + (lvl * 1.5)
+    activation:
+      key: LLLR
+      energy: 18
+      cooldown: max(45 - (lvl * 5), 25)
+      items: [ MACE ]

@@ -1,0 +1,373 @@
+import org.apache.tools.ant.filters.ReplaceTokens
+
+import javax.swing.filechooser.FileSystemView
+import java.nio.file.Path
+import java.nio.file.Paths
+import java.time.Duration
+
+buildscript {
+    repositories {
+        mavenLocal()
+        mavenCentral()
+    }
+//    dependencies {
+//        classpath 'org.fusesource.jansi:jansi:2.4.1'
+//    }
+}
+
+plugins {
+    id 'java-library'
+    id("com.gradleup.shadow") version "9.6.1"
+}
+
+group = 'org.skills'
+version = '20.0.0'
+description = 'An RPG plugin for players to grind with!'
+
+repositories {
+    mavenLocal()
+
+    maven {
+        url = uri('https://hub.spigotmc.org/nexus/content/repositories/snapshots/')
+    }
+
+    maven {
+        // url = uri('https://maven.sk89q.com/repo/')
+        name = "sk89q-repo"
+        url = uri('https://maven.enginehub.org/repo/')
+
+        metadataSources {
+            mavenPom()
+            artifact()
+            ignoreGradleMetadataRedirection()
+        }
+    }
+
+    // MyPet
+    maven {
+        name "userderezzedRepoReleases"
+        url "https://repo.userderezzed.dev/releases"
+    }
+
+    maven {
+        // EliteMobs
+        url = uri('https://repo.magmaguy.com/releases')
+    }
+
+    maven {
+        url = uri('https://maven.citizensnpcs.co/repo')
+    }
+
+    maven {
+        url = uri('https://ci.ender.zone/plugin/repository/everything/')
+    }
+
+    maven {
+        url = uri('https://repo.extendedclip.com/content/repositories/placeholderapi/')
+    }
+
+    maven {
+        url = uri('https://mvn.lumine.io/repository/maven-public/')
+    }
+
+    maven {
+        url = uri('https://nexus.scarsz.me/content/groups/public/')
+    }
+
+    maven {
+        url = uri('https://repo.inventivetalent.org/content/groups/public/')
+    }
+
+    maven {
+        url = uri('https://repo.codemc.org/repository/nms/')
+    }
+
+    maven {
+        url = uri('https://libraries.minecraft.net/')
+    }
+
+    maven {
+        url = uri('https://jitpack.io')
+    }
+
+    mavenCentral()
+}
+
+// Handle Guava transitive dependency conflict between Spigot and WorldEdit/WorldGuard.
+configurations.configureEach {
+    resolutionStrategy {
+        // Align versions across the board (replaces constraints)
+        force 'com.google.guava:guava:33.5.0-jre'
+
+        // Substitute problematic variants to the JRE one
+        dependencySubstitution {
+            // If plain guava (no suffix) causes issues, map it too
+            substitute module('com.google.guava:guava') using module('com.google.guava:guava:33.5.0-jre')
+        }
+
+        // Select JRE variant for the guava capability (handles metadata strictness)
+        capabilitiesResolution.withCapability("com.google.guava:guava") {
+            select(candidates.find { it.variantName.contains("jreRuntimeElements") })
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.github.ben-manes.caffeine:caffeine:2.9.0'
+    implementation 'com.github.cryptomorin:XSeries:14.0.0'
+    implementation project(':services:kingdomsx')
+    // implementation files(file('local-libs' + File.separatorChar + 'XSeries-13.3.1.jar'))
+    //noinspection DifferentStdlibGradleVersion - We don't use Kotlin for the plugin itself. The dependencies need it.
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.20'
+    // https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/
+
+    // https://hub.spigotmc.org/nexus/#browse/browse:public
+    //noinspection VulnerableLibrariesLocal
+    compileOnly 'org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT'
+    // compileOnly 'com.mojang:authlib:6.0.54' // Required for using XSkull
+
+
+    ///////////////////////////// Mobs /////////////////////////////
+
+    // https://arcaneplugins.gitbook.io/levelledmobs-the-ultimate-mob-levelling-solution/levelledmobs-v4.0/for-developers
+    // https://mvnrepository.com/artifact/io.github.arcaneplugins/levelledmobs-plugin
+    // compileOnly 'com.github.lokka30:levelledmobs:4.0.3.1'
+    compileOnly 'io.github.arcaneplugins:levelledmobs-plugin:4.0.3.1'
+
+    // https://magmaguy.com/wiki.html#lang=en&article=elitemobs+info.md&section=custom-content
+    // https://repo.magmaguy.com/#/releases/com/magmaguy/EliteMobs
+    compileOnly 'com.magmaguy:EliteMobs:10.9.13'
+
+    // https://wiki.mypet-plugin.de/
+    // https://github.com/MyPetORG/MyPet/releases
+    // https://repo.keyle.de/ -> https://repo.mypet-plugin.de/
+    // Doesn't look like using GitHub Packages is possible without a PAT? What kind of fucking feature is this?
+    // All the above domains are now down, this works: https://wiki.mypet-plugin.com/
+    // https://repo.userderezzed.dev/#/releases/de/keyle/mypet-api
+    compileOnly 'de.keyle:mypet-api:4.1.2'
+    // compileOnly 'de.keyle:mypet:3.12'
+
+    // https://www.spigotmc.org/resources/lorinthsrpgmobs.53568/
+    // I can't find 1.10.1 anymore because it's not anywhere on the web.
+    compileOnly files('local-libs/LorinthsRpgMobs-1.8.2.jar')
+
+    // https://git.mythiccraft.io/mythiccraft/MythicMobs/-/wikis/API
+    compileOnly 'io.lumine:Mythic-Dist:5.6.1'
+
+    compileOnly 'org.mcmonkey:sentinel:2.8.0-SNAPSHOT'
+    compileOnly('net.citizensnpcs:citizens-main:2.0.32-SNAPSHOT') { transitive = false } // net.byteflux:libby-bukkit
+
+
+    ///////////////////////////// Factions /////////////////////////////
+
+    //noinspection VulnerableLibrariesLocal
+    compileOnly('com.github.Zrips:Residence:6.0.0.1') {
+        exclude group: 'com.sk89q.worldedit', module: 'worldedit-bukkit'
+    }
+
+    compileOnly files('local-libs/MassiveCore-2.14.0.jar')
+    compileOnly files('local-libs/MassiveCraft-Factions-2.14.0.jar')
+//    compileOnly 'com.massivecraft:massivecore:2.14.0'
+//    compileOnly('com.massivecraft:Factions:1.6.9.5-U0.6.0') { transitive = false }
+//    compileOnly 'com.massivecraft:massivefactions:2.14.0'
+
+
+    ///////////////////////////// Others /////////////////////////////
+
+    // https://wiki.placeholderapi.com/developers/using-placeholderapi/#minecraft-spigot-paper-
+    compileOnly 'me.clip:placeholderapi:2.12.3'
+//    compileOnly 'be.maximvdw:MVdWPlaceholderAPI:3.1.1-SNAPSHOT'
+    compileOnly files('local-libs/MVdWPlaceholderAPI-3.1.1.jar')
+
+    //noinspection VulnerableLibrariesLocal
+    compileOnly('com.github.MilkBowl:VaultAPI:1.7') { setTransitive(false) }
+
+    // https://docs.discordsrv.com/#developers
+    // https://nexus.scarsz.me/content/groups/public/com/discordsrv/discordsrv/
+    compileOnly 'com.discordsrv:discordsrv:1.30.5'
+    // compileOnly('net.dv8tion:JDA:5.2.1') { transitive = false } // DiscordSRV 1.18.0+ no longer includes JDA.
+
+    // https://worldedit.enginehub.org/en/latest/api/index.html
+    // https://maven.enginehub.org/repo/com/sk89q/worldedit/worldedit-bukkit/
+    // https://maven.enginehub.org/repo/com/sk89q/worldguard/worldguard-bukkit/
+    compileOnly('com.sk89q.worldguard:worldguard-bukkit:7.1.0-SNAPSHOT') {
+        exclude group: 'com.sk89q.worldedit', module: 'worldedit-bukkit'
+    }
+    compileOnly 'com.sk89q.worldedit:worldedit-bukkit:7.4.0-SNAPSHOT'
+}
+
+java {
+    // Disables disallowing dependencies that are compiled with a more recent Java version
+    // from being used in a project with a lower Java version.
+    // (Specifically for WorldEdit+WorldGuard)
+    disableAutoTargetJvm()
+
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(25))
+    }
+    // We can't use a different version for sourceCompatibility
+    // Cause: warning: source release 21 requires target release 21
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+compileJava {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+Path serverPath = Paths.get("\${user.home}/Test Server/26"
+        .replace("\${user.home}", FileSystemView.getFileSystemView().getHomeDirectory().absolutePath))
+logger.lifecycle("Server Path: " + serverPath.toAbsolutePath().toString())
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks {
+    // How the fuck do we fix this:
+    // Cannot resolve resource filtering of MatchingCopyAction. IDEA may fail to build project. Consider using delegated build (enabled by default).
+    // https://youtrack.jetbrains.com/issue/IDEA-296490
+    processResources {
+        filter(ReplaceTokens, tokens: ['$': '={'], beginToken: '=', endToken: '{')
+
+        // Gradle will sometimes cache the results, so a "clean" task is required.
+        def props = [
+                project: [
+                        name       : "SkillsPro",
+                        version    : project.version,
+                        description: project.description
+                ]
+        ]
+        filesMatching("plugin.yml") {
+            expand(props)
+        }
+    }
+    shadowJar {
+        relocate("kotlin", "org.skills.kotlin")
+        relocate("com.cryptomorin.xseries", "org.skills.utils.xseries")
+        relocate("com.cryptomorin.commons", "org.skills.utils.xcommons")
+        relocate("org.kingdoms.nbt", "org.skills.utils.nbt")
+        relocate("com.github.benmanes.caffeine", "org.skills.utils.caffeine")
+
+        exclude("META-INF/maven/**")
+        exclude("META-INF/jandex.idx") // Where the hell is this coming from?
+
+        dependencies {
+            exclude(dependency("com.google.errorprone:.*"))
+            exclude(dependency("org.checkerframework:.*"))
+            exclude(dependency("org.intellij.lang:.*"))
+            exclude(dependency("org.jetbrains:annotations:.*"))
+        }
+
+        minimize {
+            exclude(dependency("com.github.ben-manes.caffeine:.*"))
+        }
+    }
+}
+
+tasks.register("copyToServer", Copy) {
+    //noinspection ConfigurationAvoidance
+    dependsOn(build)
+    setTimeout(Duration.ofSeconds(30))
+
+    from(tasks.shadowJar.archiveFile)
+    rename { "${project.name}-${project.version}.jar" }
+    into(serverPath.resolve("plugins"))
+}
+
+class Globals {
+    static Process lastProcess
+}
+
+Path tempDir = Paths.get(System.getProperty("java.io.tmpdir"))
+Path tempFile = tempDir.resolve("gradle-runServer-taskpid.tmp")
+
+String pidOfPid(ProcessHandle handle) {
+    String pids = handle.pid().toString()
+
+    if (handle.children().count() > 0) {
+        pids += "," + handle.children()
+                .map { pidOfPid(it) }
+                .collect().join(",")
+    }
+
+    return pids
+}
+
+tasks.register("runServer") {
+    doLast {
+        var activeDir = serverPath
+        ProcessBuilder procBuilder = new ProcessBuilder(
+                "cmd", "/c", "start", "cmd", "/c", "Run.bat")
+                .directory(activeDir.toFile())
+        // procBuilder.environment().put("gradled", "true")
+        def lastProcess = Globals.lastProcess = procBuilder.start()
+
+        println("Executed ${lastProcess.pid()} in $activeDir (temp: " + tempFile.toAbsolutePath() + ")")
+    }
+}
+
+String infoOfInfo(ProcessHandle proc, int nest = 0) {
+    if (nest >= 10) return ""
+    def inf = proc.info()
+    String value = "  ".repeat(nest) + proc.pid() + ":"
+    inf.command().ifPresent { value += it }
+    inf.commandLine().ifPresent { value += "|" + it }
+    inf.arguments().ifPresent { value += " " + it }
+    value += "\n" + proc.children().map { infoOfInfo(it, nest + 1) }.collect().join("")
+    return value
+}
+
+tasks.register("stopServerIfRunning") {
+    doLast {
+        if (Globals.lastProcess != null) {
+            List<Long> pids = Globals.lastProcess.descendants().collect { it.pid() }
+
+            // Old method
+            // Runtime.getRuntime().exec("taskkill /F /PID " + pidStr)
+
+            // Doesn't work properly because it requires admin privs
+            // to see the commandLine info.
+            // ProcessHandle.allProcesses().forEach { x ->
+            //    println(infoOfInfo(x))
+            // }
+
+            for (final def pid in pids) {
+                def proc = ProcessHandle.of(pid)
+                if (proc.isPresent()) {
+                    println("Stopping server process with PID: " + pid)
+                    proc.get().destroy()
+                } else println("No server process found with PID: " + pid)
+            }
+
+            Globals.lastProcess = null
+        } else {
+            println("No server processes found.")
+        }
+    }
+}
+
+tasks.register("everything") {
+    def taskSeq = [
+            "stopServerIfRunning", "build", "copyToServer", "runServer"
+    ]
+    dependsOn(taskSeq)
+
+    for (i in 0..<taskSeq.size()) {
+        if ((i + 1) >= taskSeq.size()) break
+
+        def prev = taskSeq[i]
+        def next = taskSeq[i + 1]
+
+        try {
+            //noinspection ConfigurationAvoidance
+            tasks.findByName(next).mustRunAfter(tasks.named(prev))
+        } catch (Exception ex) {
+            throw new RuntimeException("Error while gathering tasks $prev->$next", ex)
+        }
+    }
+}

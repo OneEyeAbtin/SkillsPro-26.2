@@ -1,0 +1,18 @@
+plugins {
+    id 'java'
+}
+
+group = 'org.skills.services'
+version = 'unspecified'
+
+repositories {
+    mavenLocal()
+    maven {
+        url = uri('https://hub.spigotmc.org/nexus/content/repositories/snapshots/')
+    }
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly 'org.spigotmc:spigot-api:1.21.11-R0.1-SNAPSHOT'
+}

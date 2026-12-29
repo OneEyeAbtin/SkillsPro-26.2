@@ -1,0 +1,100 @@
+name: "Dragoon"
+commands-to-perform-upon-select: [ ]
+commands-to-perform-upon-change: [ ]
+max-health: min(20 + (lvl / 2), 56)
+max-level: 100
+required-level: 0
+cost: 0
+energy: mana
+max-energy: lvl + 25
+energy-regen: 1 + 0.06 * lvl
+stats: [ DEX, STR ]
+
+abilities:
+  dragoon-passive:
+    required-level: 0
+    max-level: 3
+    cost: 100 * (lvl + 1)
+    gain: 10 + (lvl * 3)
+  piercing-javelin:
+    required-level: 1
+    max-level: 5
+    cost: 80 * (lvl + 1)
+    damage: 5 + (lvl * 1.6) + (dex * 0.22)
+    range: 22 + (lvl * 4)
+    pierce: min(2 + lvl, 6)
+    activation:
+      key: R
+      energy: 3
+      cooldown: max(3 - (lvl * 0.25), 1.5)
+      items: [ WOODEN_SPEAR, STONE_SPEAR, COPPER_SPEAR, IRON_SPEAR, GOLDEN_SPEAR, DIAMOND_SPEAR, NETHERITE_SPEAR ]
+  vaulting-leap:
+    required-level: 3
+    max-level: 5
+    cost: 100 * (lvl + 1)
+    power: 1.2 + (lvl * 0.12)
+    height: 0.85 + (lvl * 0.08)
+    activation:
+      key: Q
+      energy: 3
+      cooldown: max(5 - (lvl * 0.5), 2)
+      items: [ WOODEN_SPEAR, STONE_SPEAR, COPPER_SPEAR, IRON_SPEAR, GOLDEN_SPEAR, DIAMOND_SPEAR, NETHERITE_SPEAR ]
+  skewer-rush:
+    required-level: 5
+    max-level: 5
+    cost: 120 * (lvl + 1)
+    damage: 6 + (lvl * 1.8) + (str * 0.22)
+    dash-power: 1.55 + (lvl * 0.12)
+    range: 2.4 + (lvl * 0.2)
+    activation:
+      key: LR
+      energy: 5
+      cooldown: max(7 - (lvl * 0.5), 3.5)
+      items: [ WOODEN_SPEAR, STONE_SPEAR, COPPER_SPEAR, IRON_SPEAR, GOLDEN_SPEAR, DIAMOND_SPEAR, NETHERITE_SPEAR ]
+  whirlwind-sweep:
+    required-level: 8
+    max-level: 5
+    cost: 140 * (lvl + 1)
+    damage: 5 + (lvl * 1.5) + (dex * 0.2)
+    bleed-damage: 1.0 + (lvl * 0.4)
+    radius: 3.8 + (lvl * 0.4)
+    activation:
+      key: FL
+      energy: 6
+      cooldown: max(8 - (lvl * 0.5), 4)
+      items: [ WOODEN_SPEAR, STONE_SPEAR, COPPER_SPEAR, IRON_SPEAR, GOLDEN_SPEAR, DIAMOND_SPEAR, NETHERITE_SPEAR ]
+  phalanx-guard:
+    required-level: 12
+    max-level: 5
+    cost: 160 * (lvl + 1)
+    reduction: min(55 + (lvl * 6), 85)
+    damage: 5 + (lvl * 1.8) + (str * 0.2)
+    activation:
+      idle: 6
+      key: FR
+      energy: 5
+      cooldown: max(10 - (lvl * 0.8), 5)
+      items: [ WOODEN_SPEAR, STONE_SPEAR, COPPER_SPEAR, IRON_SPEAR, GOLDEN_SPEAR, DIAMOND_SPEAR, NETHERITE_SPEAR ]
+  multi-thrust:
+    required-level: 16
+    max-level: 5
+    cost: 200 * (lvl + 1)
+    damage: 2.5 + (lvl * 0.8) + (dex * 0.14)
+    hits: min(4 + lvl, 8)
+    reach: 4.2 + (lvl * 0.35)
+    activation:
+      key: LLR
+      energy: 7
+      cooldown: max(9 - (lvl * 0.6), 4.5)
+      items: [ WOODEN_SPEAR, STONE_SPEAR, COPPER_SPEAR, IRON_SPEAR, GOLDEN_SPEAR, DIAMOND_SPEAR, NETHERITE_SPEAR ]
+  dragonfall:
+    required-level: 25
+    max-level: 3
+    cost: 450 * (lvl + 1)
+    damage: 16 + (lvl * 5) + (str * 0.45) + (dex * 0.3)
+    radius: 8 + (lvl * 1.5)
+    activation:
+      key: LLLR
+      energy: 16
+      cooldown: max(40 - (lvl * 5), 22)
+      items: [ WOODEN_SPEAR, STONE_SPEAR, COPPER_SPEAR, IRON_SPEAR, GOLDEN_SPEAR, DIAMOND_SPEAR, NETHERITE_SPEAR ]
