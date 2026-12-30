@@ -190,6 +190,14 @@ public class DantePassive extends Ability {
                     double gain = getScaling(info, "gain");
                     if (gain <= 0) gain = 6.0;
                     addStyle(player, gain);
+                    // Practical S / SS / SSS bonus: stylish strikes refund Energy so you can chain combos endlessly!
+                    BossBar sBar = STYLE_BARS.get(player.getUniqueId());
+                    if (sBar != null) {
+                        double sp = sBar.getProgress();
+                        if (sp >= 0.92) info.chargeEnergy(5.0);
+                        else if (sp >= 0.78) info.chargeEnergy(3.5);
+                        else if (sp >= 0.64) info.chargeEnergy(2.0);
+                    }
                     LAST_ATTACK.put(player.getUniqueId(), System.currentTimeMillis());
                 }
             }

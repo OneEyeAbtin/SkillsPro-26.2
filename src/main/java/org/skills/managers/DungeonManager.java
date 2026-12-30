@@ -190,12 +190,30 @@ public final class DungeonManager implements Listener {
                 continue;
             }
 
-            // 1. Watchdog: auto-advance wave if all enemies are dead (prevents any phase stall!)
+            // 1. Arena Boundary Leash + Glowing on last 2 mobs + Watchdog auto-advance!
             if (run.wave >= 1 && !run.waveTransitioning && (now - run.waveSpawnedAt) > 2500L) {
-                int alive = countAliveEnemies(run.tier);
+                Location center = new Location(w, run.tier.cx, run.tier.cy, run.tier.cz);
+                int alive = 0;
+                LivingEntity lastEnemy = null;
+                for (Entity e : w.getNearbyEntities(center, 36, 36, 36)) {
+                    if (!isDungeonEnemy(e)) continue;
+                    alive++;
+                    LivingEntity le = (LivingEntity) e;
+                    lastEnemy = le;
+                    // Auto-leash any mob that somehow escaped past wall radius 17.5 or above ceiling back to center!
+                    double dx = le.getLocation().getX() - run.tier.cx;
+                    double dz = le.getLocation().getZ() - run.tier.cz;
+                    double dy = le.getLocation().getY() - run.tier.cy;
+                    if ((dx * dx + dz * dz) > (17.5 * 17.5) || dy < -2.0 || dy > 11.5) {
+                        le.teleport(new Location(w, run.tier.cx + 0.5, run.tier.cy + 1.0, run.tier.cz + 0.5));
+                    }
+                }
                 if (alive == 0) {
                     advanceWave(run);
                     continue;
+                }
+                if (alive <= 2 && lastEnemy != null && !lastEnemy.isGlowing()) {
+                    lastEnemy.setGlowing(true);
                 }
             }
 
@@ -213,7 +231,7 @@ public final class DungeonManager implements Listener {
                 LivingEntity le = (LivingEntity) e;
                 AttributeInstance attr = le.getAttribute(Attribute.MAX_HEALTH);
                 double maxHp = attr != null ? attr.getValue() : 20.0;
-                if (maxHp >= 300.0 && maxHp > bestMaxHp) {
+                if (maxHp >= 140.0 && maxHp > bestMaxHp) {
                     bestMaxHp = maxHp;
                     boss = le;
                 }

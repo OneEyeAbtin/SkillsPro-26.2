@@ -50,6 +50,7 @@ public final class MythicArmorSetManager implements Listener {
     private static final Map<UUID, Long> REI_BLOCK_CD = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> REI_ABSORB_CD = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> DANTE_BURST_CD = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> DANTE_SIPHON_CD = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> VERGIL_HIT_COUNT = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> VERGIL_PARRY_CD = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> ORNSTEIN_LIGHTNING_CD = new ConcurrentHashMap<>();
@@ -280,18 +281,17 @@ public final class MythicArmorSetManager implements Listener {
             }
         }
 
-        // 3. DANTE — Devil Trigger: Regen II + Strength I + Sin Devil Burst below 40% HP (30s CD, 18 AoE dmg + 4 Hearts heal!)
+        // 3. DANTE — Devil Trigger: Balanced Strength I + Sin Devil Burst below 35% HP (45s CD, +2.5 Hearts heal + 14 AoE dmg)
         if ("ARMOR_DANTE".equals(setId)) {
-            applyEffect(player, XPotion.REGENERATION, 90, 1);
             applyEffect(player, XPotion.STRENGTH, 90, 0);
             AttributeInstance maxHpAttr = player.getAttribute(Attribute.MAX_HEALTH);
             double maxHp = maxHpAttr != null ? maxHpAttr.getValue() : 20.0;
-            if ((player.getHealth() - event.getFinalDamage()) <= maxHp * 0.40) {
+            if ((player.getHealth() - event.getFinalDamage()) <= maxHp * 0.35) {
                 Long next = DANTE_BURST_CD.get(player.getUniqueId());
                 if (next == null || now >= next) {
-                    DANTE_BURST_CD.put(player.getUniqueId(), now + 30_000L);
-                    healPlayer(player, 8.0);
-                    applyEffect(player, XPotion.RESISTANCE, 120, 1);
+                    DANTE_BURST_CD.put(player.getUniqueId(), now + 45_000L);
+                    healPlayer(player, 5.0);
+                    applyEffect(player, XPotion.RESISTANCE, 80, 1);
                     Location c = player.getLocation().add(0, 1.0, 0);
                     World w = player.getWorld();
                     for (int i = 0; i < 24; i++) {
@@ -300,15 +300,15 @@ public final class MythicArmorSetManager implements Listener {
                     }
                     w.spawnParticle(Particle.FLAME, c, 45, 2.0, 0.7, 2.0, 0.15);
                     XSound.ENTITY_GENERIC_EXPLODE.record().withVolume(0.95f).withPitch(0.8f).soundPlayer().atLocation(c).play();
-                    player.sendActionBar("§4§l🔥 SIN DEVIL BURST §8— §c+4 Hearts & Hellfire Nova!");
-                    for (Entity e : w.getNearbyEntities(c, 7.0, 4.0, 7.0)) {
+                    player.sendActionBar("§4§l🔥 SIN DEVIL BURST §8— §c+2.5 Hearts & Hellfire Nova!");
+                    for (Entity e : w.getNearbyEntities(c, 6.5, 3.5, 6.5)) {
                         if (EntityUtil.filterEntity(player, e)) continue;
                         LivingEntity target = (LivingEntity) e;
-                        DamageManager.damage(target, player, 18.0);
-                        target.setFireTicks(100);
+                        DamageManager.damage(target, player, 14.0);
+                        target.setFireTicks(80);
                         Vector push = target.getLocation().toVector().subtract(c.toVector());
                         if (push.lengthSquared() < 0.01) push = new Vector(0, 0.5, 0);
-                        target.setVelocity(push.normalize().multiply(1.4).setY(0.55));
+                        target.setVelocity(push.normalize().multiply(1.3).setY(0.5));
                     }
                 }
             }
@@ -427,15 +427,17 @@ public final class MythicArmorSetManager implements Listener {
             }
         }
 
-        // 2. DANTE — Devil Trigger: Regen II + Strength I + 15% Melee Life-Steal (cap 3 HP/hit)!
+        // 2. DANTE — Balanced Devil Trigger Siphon (2.0s CD: 1.5 HP normally, 2.5 HP at S/SS/SSS Style!) + Strength I
         if ("ARMOR_DANTE".equals(setId)) {
-            applyEffect(player, XPotion.REGENERATION, 90, 1);
             applyEffect(player, XPotion.STRENGTH, 90, 0);
-            double steal = Math.min(3.0, event.getDamage() * 0.15);
-            if (steal > 0.2) {
-                healPlayer(player, steal);
+            Long nextSiphon = DANTE_SIPHON_CD.get(player.getUniqueId());
+            if (nextSiphon == null || now >= nextSiphon) {
+                DANTE_SIPHON_CD.put(player.getUniqueId(), now + 2_000L);
+                double styleMult = org.skills.abilities.dante.DantePassive.getStyleDamageMultiplier(player);
+                double healAmt = (styleMult >= 1.18) ? 2.5 : 1.5; // 0.75 heart normally, 1.25 hearts at S+ Style!
+                healPlayer(player, healAmt);
                 Location t = target.getLocation().add(0, 1.0, 0);
-                spawnDust(t.getWorld(), t.getX(), t.getY(), t.getZ(), 240, 25, 45, 1.2f);
+                spawnDust(t.getWorld(), t.getX(), t.getY(), t.getZ(), 240, 25, 45, 1.1f);
             }
         }
 
@@ -502,6 +504,7 @@ public final class MythicArmorSetManager implements Listener {
         REI_BLOCK_CD.remove(id);
         REI_ABSORB_CD.remove(id);
         DANTE_BURST_CD.remove(id);
+        DANTE_SIPHON_CD.remove(id);
         VERGIL_HIT_COUNT.remove(id);
         VERGIL_PARRY_CD.remove(id);
         ORNSTEIN_LIGHTNING_CD.remove(id);

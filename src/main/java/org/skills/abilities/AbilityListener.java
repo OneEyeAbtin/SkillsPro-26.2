@@ -152,7 +152,8 @@ public class AbilityListener implements Listener {
         long comboWindowMs = isSpear ? 1500L : Math.max(650L, SkillsConfig.SKILL_ACTIVATION_TIME.getInt());
         long nowMs = System.currentTimeMillis();
         Long lastStep = LAST_COMBO_STEP.get(player.getUniqueId());
-        if (lastStep != null && (nowMs - lastStep) > comboWindowMs) {
+        // Q (DROP) is always a standalone instant trigger — clear any leftover L/R prefix so mid-combat Q never gets eaten!
+        if (action == KeyBinding.DROP || (lastStep != null && (nowMs - lastStep) > comboWindowMs)) {
             ACTIVATIONS.invalidate(player.getUniqueId());
         }
 

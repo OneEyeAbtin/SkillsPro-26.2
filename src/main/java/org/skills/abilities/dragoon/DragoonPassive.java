@@ -50,7 +50,7 @@ public class DragoonPassive extends Ability {
 
     public static double getMomentumDamageMultiplier(Player player) {
         int stacks = getMomentumStacks(player);
-        return 1.0 + (stacks * 0.04); // Up to +20% at 5 stacks
+        return 1.0 + (stacks * 0.05); // Up to +25% at 5 stacks!
     }
 
     public static void addMomentum(Player player, double percentDelta) {
@@ -73,7 +73,8 @@ public class DragoonPassive extends Ability {
 
         int stacks = (int) Math.min(5, Math.floor(bar.getProgress() * 5.0 + 0.001));
         bar.setColor(stacks >= 5 ? BarColor.BLUE : (stacks >= 3 ? BarColor.GREEN : BarColor.YELLOW));
-        bar.setTitle(MessageHandler.colorize("&6Momentum&8: &e" + stacks + "&7/5"));
+        String extra = stacks >= 5 ? " &8(&e+25% DMG • Lightning Shock!&8)" : (stacks >= 2 ? " &8(&e+" + (stacks * 5) + "% DMG • Speed&8)" : "");
+        bar.setTitle(MessageHandler.colorize("&6&lDragonslayer Momentum&8: &e" + stacks + "&7/5" + extra));
     }
 
     public static void removeBar(UUID id) {
@@ -159,6 +160,14 @@ public class DragoonPassive extends Ability {
             double rawGain = getScaling(info, "gain");
             double gain = rawGain > 0 ? rawGain : 12.0;
             addMomentum(player, gain);
+            // Practical 5/5 Max Momentum bonus: Golden Lightning Shock (+5 AoE dmg) + +3 Energy refund!
+            if (getMomentumStacks(player) >= 5 && event.getEntity() instanceof org.bukkit.entity.LivingEntity) {
+                org.bukkit.entity.LivingEntity target = (org.bukkit.entity.LivingEntity) event.getEntity();
+                info.chargeEnergy(3.0);
+                Location tLoc = target.getLocation().add(0, 1.0, 0);
+                tLoc.getWorld().spawnParticle(org.bukkit.Particle.ELECTRIC_SPARK, tLoc, 14, 0.35, 0.4, 0.35, 0.08);
+                event.setDamage(event.getDamage() + 5.0);
+            }
             HIT_COOLDOWN.put(player.getUniqueId(), System.currentTimeMillis());
         }
     }

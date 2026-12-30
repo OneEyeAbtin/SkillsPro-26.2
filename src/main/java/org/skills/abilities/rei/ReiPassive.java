@@ -175,8 +175,11 @@ public class ReiPassive extends Ability {
             Player player = (Player) event.getDamager();
             SkilledPlayer info = checkup(player);
             if (info != null && player.getInventory().getItemInMainHand().getType() == Material.TRIDENT) {
+                double sync = getSyncProgress(player);
                 double mult = getSyncDamageMultiplier(player);
                 if (mult > 1.0) event.setDamage(event.getDamage() * mult);
+                // Practical >=90% Berserk Sync bonus: +4 bonus A.T. Field armor-piercing damage!
+                if (sync >= 0.90) event.setDamage(event.getDamage() + 4.0);
                 if (LAST_HIT.getIfPresent(player.getUniqueId()) == null) {
                     double gain = getScaling(info, "gain");
                     if (gain <= 0) gain = 6.0;

@@ -46,10 +46,12 @@ public class TitanGravityWell extends InstantActiveAbility {
 
         XSound.ITEM_MACE_SMASH_GROUND.record().withVolume(0.95f).withPitch(0.75f).soundPlayer().atLocation(wellCenter).play();
         XSound.ENTITY_BREEZE_CHARGE.record().withVolume(0.9f).withPitch(0.8f).soundPlayer().atLocation(wellCenter).play();
+        player.sendActionBar("§4§l👁 MORDOR GRAVITY WELL §8— §cPulling Enemies Inward!");
+        TitanPassive.addWrath(player, 15.0);
 
         final ParticleDisplay outerRing = ParticleDisplay.of(XParticle.DUST)
-                .withColor(new Color(145, 75, 235), 1.4f).withLocation(wellCenter);
-        final ParticleDisplay vortex = ParticleDisplay.of(XParticle.PORTAL).withCount(18).offset(radius * 0.45, 0.4, radius * 0.45).withExtra(0.2);
+                .withColor(new Color(255, 80, 15), 1.5f).withLocation(wellCenter);
+        final ParticleDisplay vortex = ParticleDisplay.of(XParticle.PORTAL).withCount(24).offset(radius * 0.45, 0.45, radius * 0.45).withExtra(0.2);
 
         new BukkitRunnable() {
             int pulse = 0;
