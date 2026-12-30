@@ -120,7 +120,7 @@ public final class MythicArmorSetManager implements Listener {
     }
 
     /**
-     * Applies the iconic ArmorTrim for each of the Elite 5 sets if missing.
+     * Applies (or upgrades) the exact per-piece iconic ArmorTrim for each of the Elite 5 sets.
      */
     public static boolean applyTrimIfMissing(ItemStack item) {
         if (item == null || item.getType().isAir()) return false;
@@ -129,24 +129,40 @@ public final class MythicArmorSetManager implements Listener {
         ItemMeta meta = item.getItemMeta();
         if (!(meta instanceof ArmorMeta)) return false;
         ArmorMeta armorMeta = (ArmorMeta) meta;
-        if (armorMeta.hasTrim()) return false;
 
-        ArmorTrim trim = getTrimForSet(setId);
-        if (trim == null) return false;
-        armorMeta.setTrim(trim);
+        ArmorTrim desired = getTrimForItem(setId, item.getType());
+        if (desired == null) return false;
+        if (armorMeta.hasTrim()) {
+            ArmorTrim cur = armorMeta.getTrim();
+            if (cur != null && cur.getMaterial().equals(desired.getMaterial()) && cur.getPattern().equals(desired.getPattern())) {
+                return false;
+            }
+        }
+        armorMeta.setTrim(desired);
         item.setItemMeta(armorMeta);
         return true;
     }
 
-    public static ArmorTrim getTrimForSet(String setId) {
+    public static ArmorTrim getTrimForItem(String setId, Material mat) {
         if (setId == null) return null;
+        String matName = mat == null ? "" : mat.name();
         switch (setId) {
-            case "ARMOR_VERGIL":   return new ArmorTrim(TrimMaterial.QUARTZ, TrimPattern.SILENCE);
-            case "ARMOR_DANTE":    return new ArmorTrim(TrimMaterial.REDSTONE, TrimPattern.SPIRE);
-            case "ARMOR_REI":      return new ArmorTrim(TrimMaterial.GOLD, TrimPattern.FLOW);
-            case "ARMOR_ORNSTEIN": return new ArmorTrim(TrimMaterial.REDSTONE, TrimPattern.WARD);
-            case "ARMOR_SAURON":   return new ArmorTrim(TrimMaterial.GOLD, TrimPattern.SILENCE);
-            default:               return null;
+            case "ARMOR_VERGIL":
+                return new ArmorTrim(TrimMaterial.QUARTZ, TrimPattern.SILENCE);
+            case "ARMOR_DANTE":
+                return new ArmorTrim(TrimMaterial.REDSTONE, TrimPattern.SILENCE);
+            case "ARMOR_REI":
+                if (matName.endsWith("_HELMET"))     return new ArmorTrim(TrimMaterial.IRON, TrimPattern.EYE);
+                if (matName.endsWith("_CHESTPLATE")) return new ArmorTrim(TrimMaterial.NETHERITE, TrimPattern.RAISER);
+                if (matName.endsWith("_LEGGINGS"))   return new ArmorTrim(TrimMaterial.NETHERITE, TrimPattern.RIB);
+                if (matName.endsWith("_BOOTS"))      return new ArmorTrim(TrimMaterial.NETHERITE, TrimPattern.WILD);
+                return new ArmorTrim(TrimMaterial.NETHERITE, TrimPattern.RAISER);
+            case "ARMOR_ORNSTEIN":
+                return new ArmorTrim(TrimMaterial.REDSTONE, TrimPattern.WARD);
+            case "ARMOR_SAURON":
+                return new ArmorTrim(TrimMaterial.GOLD, TrimPattern.SILENCE);
+            default:
+                return null;
         }
     }
 
@@ -363,21 +379,51 @@ public final class MythicArmorSetManager implements Listener {
         long now = System.currentTimeMillis();
         Material held = player.getInventory().getItemInMainHand().getType();
 
-        // 1. VERGIL — +20% Melee Crit + Mirage Barrage every 3rd hit (+10 bonus dmg + Slowness!)
+        // 1. VERGIL — +20% Melee Crit + Visible 3rd-Hit Mirage Blade Barrage (+12 follow-up dmg bypassing i-frames!)
         if ("ARMOR_VERGIL".equals(setId)) {
             event.setDamage(event.getDamage() * 1.20);
             int hits = VERGIL_HIT_COUNT.merge(player.getUniqueId(), 1, Integer::sum);
             if (hits >= 3) {
                 VERGIL_HIT_COUNT.put(player.getUniqueId(), 0);
-                event.setDamage(event.getDamage() + 10.0);
-                applyEffect(target, XPotion.SLOWNESS, 35, 1);
+                applyEffect(target, XPotion.SLOWNESS, 45, 1);
+                player.sendActionBar("§b§l⚡ MIRAGE BARRAGE §8(§f3rd Strike — +12 Bonus Dmg!§8)");
+
+                Location origin = player.getEyeLocation();
                 Location tLoc = target.getLocation().add(0, 1.1, 0);
-                for (int b = 0; b < 3; b++) {
-                    double ang = (b * Math.PI * 2.0) / 3.0;
-                    spawnDust(tLoc.getWorld(), tLoc.getX() + Math.cos(ang) * 0.7, tLoc.getY(), tLoc.getZ() + Math.sin(ang) * 0.7, 0, 235, 255, 1.5f);
+                World w = tLoc.getWorld();
+                // Draw 3 glowing cyan Mirage Blade lances slicing from Vergil's shoulders straight through the target!
+                Vector right = origin.getDirection().clone().setY(0).crossProduct(new Vector(0, 1, 0));
+                if (right.lengthSquared() < 0.01) right = new Vector(1, 0, 0);
+                right.normalize();
+                for (int b = -1; b <= 1; b++) {
+                    Location start = origin.clone().add(right.clone().multiply(b * 0.75)).add(0, 0.35 - Math.abs(b) * 0.15, 0);
+                    Vector diff = tLoc.toVector().subtract(start.toVector());
+                    int steps = 10;
+                    for (int s = 1; s <= steps; s++) {
+                        Location pt = start.clone().add(diff.clone().multiply(s / (double) steps));
+                        spawnDust(w, pt.getX(), pt.getY(), pt.getZ(), 0, 235, 255, 1.25f);
+                    }
                 }
-                tLoc.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME, tLoc, 12, 0.35, 0.4, 0.35, 0.06);
-                XSound.ENTITY_PLAYER_ATTACK_SWEEP.record().withPitch(1.75f).soundPlayer().atLocation(tLoc).play();
+                w.spawnParticle(Particle.SOUL_FIRE_FLAME, tLoc, 16, 0.4, 0.45, 0.4, 0.08);
+                XSound.ENTITY_PLAYER_ATTACK_SWEEP.record().withVolume(0.95f).withPitch(1.75f).soundPlayer().atLocation(tLoc).play();
+                XSound.ITEM_TRIDENT_THROW.record().withVolume(0.8f).withPitch(1.9f).soundPlayer().atLocation(tLoc).play();
+
+                // Apply follow-up Mirage Blade damage 2 ticks later bypassing i-frames so the player visibly chunks the enemy!
+                Bukkit.getScheduler().runTaskLater(org.skills.main.SkillsPro.get(), () -> {
+                    if (target.isValid() && !target.isDead()) {
+                        target.setNoDamageTicks(0);
+                        DamageManager.damage(target, player, 12.0);
+                    }
+                    int splash = 0;
+                    for (Entity e : w.getNearbyEntities(tLoc, 4.5, 2.5, 4.5)) {
+                        if (splash >= 2) break;
+                        if (EntityUtil.filterEntity(player, e) || e == target) continue;
+                        LivingEntity near = (LivingEntity) e;
+                        near.setNoDamageTicks(0);
+                        DamageManager.damage(near, player, 8.0);
+                        splash++;
+                    }
+                }, 2L);
             }
         }
 

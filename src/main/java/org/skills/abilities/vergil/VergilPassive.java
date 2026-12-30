@@ -1,15 +1,21 @@
 package org.skills.abilities.vergil;
 
 import com.cryptomorin.xseries.XPotion;
+import com.cryptomorin.xseries.XSound;
 import com.cryptomorin.xseries.particles.ParticleDisplay;
 import com.cryptomorin.xseries.particles.XParticle;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import org.bukkit.Location;
+import org.bukkit.Particle;
 import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarStyle;
 import org.bukkit.boss.BossBar;
-import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -22,20 +28,27 @@ import org.skills.api.events.ClassChangeEvent;
 import org.skills.data.managers.SkilledPlayer;
 import org.skills.main.SkillsPro;
 import org.skills.main.locale.MessageHandler;
-import org.skills.services.manager.ServiceHandler;
-import org.skills.utils.StringUtils;
+import org.skills.managers.DamageManager;
+import org.skills.managers.MythicArmorSetManager;
 
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Revamped DMC5 Concentration Meter for Vergil:
+ * - Tiers: Lv.0 (0-29%) -> Lv.1 Focused (+12% DMG) -> Lv.2 Awakened (+22% DMG, Speed I)
+ *   -> Lv.3 MAX MOTIVATION (+35% DMG, Speed II, Haste II, & 15% bonus mini-Judgement Cut procs!)
+ * - Builds rapidly on sword hits (+7% / +12% crit) AND calmly walking near hostile mobs (+3%/s)!
+ * - Dark Slayer 4-piece Armor reduces Concentration loss on hit by 60%!
+ */
 public class VergilPassive extends Ability {
-    // Concentration meter | progress 0.0 - 1.0 -> Level 0 - 3
     public static final Map<UUID, BossBar> MOTIVATION_LEVELS = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_COMBAT = new ConcurrentHashMap<>();
 
-    private static final int SWORD_ATTACK_SPEED_MILLIS = 550;
+    private static final int SWORD_ATTACK_SPEED_MILLIS = 280;
     private static final Cache<UUID, Long> LAST_ATTACK = CacheBuilder.newBuilder()
             .expireAfterWrite(SWORD_ATTACK_SPEED_MILLIS, TimeUnit.MILLISECONDS).build();
 
@@ -55,11 +68,11 @@ public class VergilPassive extends Ability {
         int lvl = getMotivationLevel(player);
         switch (lvl) {
             case 3:
-                return 1.25;
+                return 1.35; // MAX MOTIVATION!
             case 2:
-                return 1.12;
+                return 1.22;
             case 1:
-                return 1.05;
+                return 1.12;
             default:
                 return 1.0;
         }
@@ -70,7 +83,7 @@ public class VergilPassive extends Ability {
     }
 
     static {
-        // Concentration buffs + out-of-combat decay (every 2 seconds)
+        // Concentration buffs + DMC5 calm combat focus + gentle out-of-combat decay (every 1s = 20 ticks)
         Bukkit.getScheduler().runTaskTimer(SkillsPro.get(), () -> {
             long now = System.currentTimeMillis();
             for (Player player : Bukkit.getOnlinePlayers()) {
@@ -80,39 +93,52 @@ public class VergilPassive extends Ability {
                 int motivation = getMotivationLevelFromProgress(bar.getProgress());
                 if (motivation >= 3) {
                     applyEffect(player, XPotion.SPEED, 60, 1);
-                    applyEffect(player, XPotion.HASTE, 60, 0);
-                } else if (motivation >= 1) {
+                    applyEffect(player, XPotion.HASTE, 60, 1);
+                } else if (motivation >= 2) {
                     applyEffect(player, XPotion.SPEED, 60, 0);
+                    applyEffect(player, XPotion.HASTE, 60, 0);
                 }
 
-                // Gentle decay after 8 seconds out of combat
+                // DMC5 Calm Focus: holding a sword near hostile enemies smoothly charges Concentration!
+                if (player.getInventory().getItemInMainHand().getType().name().endsWith("_SWORD")) {
+                    boolean enemyNear = false;
+                    for (Entity e : player.getNearbyEntities(10, 5, 10)) {
+                        if (e instanceof Monster) {
+                            enemyNear = true;
+                            break;
+                        }
+                    }
+                    if (enemyNear && bar.getProgress() < 1.0) {
+                        bar.setProgress(Math.min(1.0, bar.getProgress() + 0.03));
+                        LAST_COMBAT.put(player.getUniqueId(), now);
+                        updateBossBarVisual(bar);
+                        continue;
+                    }
+                }
+
+                // Gentle decay only after 10 seconds out of combat
                 Long lastCombat = LAST_COMBAT.get(player.getUniqueId());
-                if (bar.getProgress() > 0 && (lastCombat == null || now - lastCombat > 8000L)) {
-                    double next = Math.max(0.0, bar.getProgress() - 0.02);
+                if (bar.getProgress() > 0 && (lastCombat == null || now - lastCombat > 10_000L)) {
+                    double next = Math.max(0.0, bar.getProgress() - 0.015);
                     bar.setProgress(next);
-                    updateBossBarVisual(player, bar);
+                    updateBossBarVisual(bar);
                 }
             }
-        }, 40L, 40L);
+        }, 20L, 20L);
 
-        // Sleek cyan/blue Motivation aura at Level 2+ (every 4 ticks for low overhead)
+        // Sleek cyan Motivation shimmer at Level 2+ (boot-level so first-person stays clean)
         ParticleDisplay aura = ParticleDisplay.of(XParticle.SOUL_FIRE_FLAME)
-                .withCount(2).offset(0.35, 0.2, 0.35).withExtra(0.01);
-        ParticleDisplay maxSpark = ParticleDisplay.of(XParticle.END_ROD)
-                .withCount(1).offset(0.4, 0.6, 0.4).withExtra(0.02);
+                .withCount(1).offset(0.35, 0.1, 0.35).withExtra(0.01);
 
         Bukkit.getScheduler().runTaskTimerAsynchronously(SkillsPro.get(), () -> {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 int motivation = getMotivationLevel(player);
                 if (motivation >= 2) {
-                    Location loc = player.getLocation().add(0, 0.9, 0);
+                    Location loc = player.getLocation().add(0, 0.15, 0);
                     aura.spawn(loc);
-                    if (motivation >= 3) {
-                        maxSpark.spawn(loc);
-                    }
                 }
             }
-        }, 20L, 4L);
+        }, 20L, 6L);
     }
 
     private static void applyEffect(Player player, XPotion xpotion, int durationTicks, int amplifier) {
@@ -121,55 +147,55 @@ public class VergilPassive extends Ability {
         if (effect != null) player.addPotionEffect(effect);
     }
 
-    private static void updateBossBarVisual(Player player, BossBar bossBar) {
-        BarColor color;
-        switch (getMotivationLevelFromProgress(bossBar.getProgress())) {
+    private static void updateBossBarVisual(BossBar bar) {
+        double p = bar.getProgress();
+        int pct = (int) Math.round(p * 100.0);
+        int lvl = getMotivationLevelFromProgress(p);
+        switch (lvl) {
             case 3:
-                color = BarColor.BLUE;
+                bar.setColor(BarColor.PURPLE);
+                bar.setTitle(MessageHandler.colorize("&b&l⚡ MAX MOTIVATION &8| &d&lLV.3 &8(&f+35% DMG • " + pct + "%&8)"));
                 break;
             case 2:
-                color = BarColor.GREEN;
+                bar.setColor(BarColor.BLUE);
+                bar.setTitle(MessageHandler.colorize("&b&lConcentration &8| &bLv.2 Awakened &8(&f+22% DMG • " + pct + "%&8)"));
                 break;
             case 1:
-                color = BarColor.YELLOW;
+                bar.setColor(BarColor.YELLOW);
+                bar.setTitle(MessageHandler.colorize("&3Concentration &8| &eLv.1 Focused &8(&f+12% DMG • " + pct + "%&8)"));
                 break;
             default:
-                color = BarColor.RED;
-        }
-        bossBar.setColor(color);
-
-        SkilledPlayer info = SkilledPlayer.getSkilledPlayer(player);
-        ConfigurationSection bossConfig = info.getSkill().getAdapter().getConfig()
-                .getConfigurationSection("concentration-bossbar");
-        if (bossConfig != null) {
-            String title = bossConfig.getString("title", "&3Concentration&8: &b%skills_skill_vergil_concentration_level%");
-            bossBar.setTitle(MessageHandler.colorize(ServiceHandler.translatePlaceholders(player, title)));
+                bar.setColor(BarColor.WHITE);
+                bar.setTitle(MessageHandler.colorize("&7Concentration &8| &fLv.0 &8(&b" + pct + "%&8)"));
+                break;
         }
     }
 
     public static void addMotivation(Player player, double amount) {
         if (amount == 0) return;
 
-        SkilledPlayer info = SkilledPlayer.getSkilledPlayer(player);
-        ConfigurationSection bossConfig = info.getSkill().getAdapter().getConfig()
-                .getConfigurationSection("concentration-bossbar");
-        if (bossConfig == null || !bossConfig.getBoolean("enabled", true)) return;
-
         BossBar bossBar = MOTIVATION_LEVELS.get(player.getUniqueId());
         if (bossBar == null) {
-            bossBar = StringUtils.parseBossBarFromConfig(null, bossConfig);
+            bossBar = Bukkit.createBossBar(MessageHandler.colorize("&7Concentration &8| &fLv.0 &8(&b0%&8)"),
+                    BarColor.WHITE, BarStyle.SEGMENTED_10);
             bossBar.setProgress(0.0);
             bossBar.addPlayer(player);
             MOTIVATION_LEVELS.put(player.getUniqueId(), bossBar);
         }
 
         if (amount != Integer.MAX_VALUE) {
+            int prevLvl = getMotivationLevelFromProgress(bossBar.getProgress());
             double delta = amount / 100.0;
             bossBar.setProgress(Math.min(1.0, Math.max(0.0, bossBar.getProgress() + delta)));
             if (amount > 0) LAST_COMBAT.put(player.getUniqueId(), System.currentTimeMillis());
+            int newLvl = getMotivationLevelFromProgress(bossBar.getProgress());
+            if (newLvl == 3 && prevLvl < 3) {
+                XSound.ENTITY_PLAYER_LEVELUP.record().withVolume(0.75f).withPitch(1.65f).soundPlayer().forPlayers(player).play();
+                player.sendActionBar("§b§l⚡ MAX MOTIVATION REACHED §8— §d+35% DMG & Mini-Judgement Procs!");
+            }
         }
 
-        updateBossBarVisual(player, bossBar);
+        updateBossBarVisual(bossBar);
     }
 
     public void motivate(Player player, double amount) {
@@ -219,7 +245,7 @@ public class VergilPassive extends Ability {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     public void onConcentration(EntityDamageByEntityEvent event) {
-        // Vergil deals sword damage -> build Concentration + apply Motivation bonus
+        // Vergil deals sword damage -> rapidly build Concentration + apply Motivation multiplier + Lv.3 mini-JC proc!
         if (!commonDamageCheckup(event)) {
             Player player = (Player) event.getDamager();
             SkilledPlayer info = checkup(player);
@@ -229,23 +255,44 @@ public class VergilPassive extends Ability {
                     event.setDamage(event.getDamage() * mult);
                 }
 
+                // Lv.3 MAX MOTIVATION: 18% chance to trigger a crisp mini-Judgement Cut spatial slash!
+                if (getMotivationLevel(player) >= 3 && event.getEntity() instanceof LivingEntity
+                        && ThreadLocalRandom.current().nextDouble() < 0.18) {
+                    LivingEntity target = (LivingEntity) event.getEntity();
+                    Location tLoc = target.getLocation().add(0, 1.1, 0);
+                    for (int i = -4; i <= 4; i++) {
+                        tLoc.getWorld().spawnParticle(Particle.DUST, tLoc.getX() + i * 0.22, tLoc.getY() + i * 0.14, tLoc.getZ(),
+                                1, 0.02, 0.02, 0.02, 0, new Particle.DustOptions(Color.fromRGB(0, 235, 255), 1.3f));
+                    }
+                    XSound.ENTITY_PLAYER_ATTACK_SWEEP.record().withVolume(0.7f).withPitch(1.85f).soundPlayer().atLocation(tLoc).play();
+                    Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> {
+                        if (target.isValid() && !target.isDead()) {
+                            target.setNoDamageTicks(0);
+                            DamageManager.damage(target, player, 6.0);
+                        }
+                    }, 2L);
+                }
+
                 if (LAST_ATTACK.getIfPresent(player.getUniqueId()) == null) {
                     double gain = getScaling(info, "gain");
-                    if (gain <= 0) gain = 5.0;
+                    if (gain <= 0) gain = 7.0;
                     boolean crit = isCriticalHit(player);
-                    motivate(player, crit ? gain * 1.6 : gain);
+                    motivate(player, crit ? gain * 1.7 : gain);
                     LAST_ATTACK.put(player.getUniqueId(), System.currentTimeMillis());
                 }
             }
         }
 
-        // Vergil takes damage -> lose Concentration
+        // Vergil takes damage -> lose Concentration (60% less loss with Dark Slayer 4-pc set!)
         if (!commonDamageCheckupReverse(event)) {
             Player victim = (Player) event.getEntity();
             SkilledPlayer victimInfo = checkup(victim);
             if (victimInfo != null) {
                 double loss = getScaling(victimInfo, "loss");
-                if (loss <= 0) loss = 5.0;
+                if (loss <= 0) loss = 4.5;
+                if ("ARMOR_VERGIL".equals(MythicArmorSetManager.getEquippedFullSet(victim))) {
+                    loss *= 0.40;
+                }
                 motivate(victim, -loss);
             }
         }

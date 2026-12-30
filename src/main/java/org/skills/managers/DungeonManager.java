@@ -10,6 +10,9 @@ import org.bukkit.WorldCreator;
 import org.bukkit.WorldType;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarStyle;
+import org.bukkit.boss.BossBar;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -27,10 +30,8 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.skills.main.SkillsPro;
 import org.skills.main.locale.MessageHandler;
 
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
@@ -38,38 +39,64 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Ready-to-Play One Eye RPG Dungeon Arena Manager + /overworld Return Command!
- * - Zero manual setup required: auto-builds 3 themed combat arenas in a dedicated void world ("oneeye_dungeons")
- * - Instant 1-word commands for ALL players:
- *     /dungeons               -> List all 3 dungeons & commands
- *     /crypt                  -> Tier 1: Crypt of Fallen Souls (1 Soul/mob, 100 Souls Boss)
- *     /citadel                -> Tier 2: Mordor Demon Citadel (1 Soul/mob, 150 Souls Boss)
- *     /sanctum                -> Tier 3: Anor Londo Sanctum (2 Souls/mob, 250 Souls Boss)
- *     /overworld (/ow /leave) -> Instant safe return to Overworld spawn!
+ * 5-Tier Ready-to-Play One Eye RPG Dungeon Arena Manager + Live BossBars + Mini-Bosses + /overworld!
+ * - /dungeons -> List all 5 dungeons, mini-bosses, bosses, & Soul rewards
+ * - /crypt    -> Tier 1: Crypt of Fallen Souls  (Mini: Death Knight [25] | Boss: Lich King [100])
+ * - /citadel  -> Tier 2: Mordor Demon Citadel   (Mini: Nazgul Captain [40] | Boss: Balrog [150])
+ * - /sanctum  -> Tier 3: Anor Londo Sanctum     (Mini: Silver Knight [55] | Boss: Seraph [250])
+ * - /abyss    -> Tier 4: Abyssal Void Rift      (Mini: Void Stalker [75] | Boss: Void Leviathan [325])
+ * - /inferno  -> Tier 5: Crimson Demon Throne   (Mini: Shadow Fiend [90] | Boss: Emperor Mundus [400])
+ * - /overworld (/ow /leave) -> Instant safe return to Overworld spawn!
  */
 public final class DungeonManager implements Listener {
     public static final String DUNGEON_WORLD = "oneeye_dungeons";
 
     private enum Tier {
-        CRYPT("crypt", "&3&l☠ Crypt of Fallen Souls", 0, 64, 0,
-                new String[]{"CryptSkeleton", "CryptZombie"}, "CryptLichKing", "1 Soul/mob • 100 Souls Boss"),
-        CITADEL("citadel", "&4&l🔥 Mordor Demon Citadel", 500, 64, 0,
-                new String[]{"MordorUruk", "CitadelPyromancer"}, "BalrogOverlord", "1 Soul/mob • 150 Souls Boss"),
-        SANCTUM("sanctum", "&6&l✦ Anor Londo Sanctum", 1000, 64, 0,
-                new String[]{"SanctumKnight"}, "FallenArchangel", "2 Souls/mob • 250 Souls Boss");
+        CRYPT("crypt", "&3&l☠ Crypt of Fallen Souls", 0, 64, 0, BarColor.BLUE,
+                new String[]{"CryptSkeleton", "CryptZombie"},
+                "CryptDeathKnight", "&3☠ Crypt Death Knight &8[&7Mini-Boss&8]",
+                "CryptLichKing", "&3&l☠ Crypt Lich King &8[&bTier 1 Boss&8]",
+                "1 Soul/mob • 25 Mini-Boss • 100 Boss"),
+        CITADEL("citadel", "&4&l🔥 Mordor Demon Citadel", 500, 64, 0, BarColor.RED,
+                new String[]{"MordorUruk", "CitadelPyromancer"},
+                "NazgulCaptain", "&c🔥 Nazgûl Wraith Captain &8[&7Mini-Boss&8]",
+                "BalrogOverlord", "&4&l🔥 Balrog of Mordor &8[&bTier 2 Boss&8]",
+                "1 Soul/mob • 40 Mini-Boss • 150 Boss"),
+        SANCTUM("sanctum", "&6&l✦ Anor Londo Sanctum", 1000, 64, 0, BarColor.YELLOW,
+                new String[]{"SanctumKnight"},
+                "SilverKnightExecutioner", "&6⚡ Silver Knight Executioner &8[&7Mini-Boss&8]",
+                "FallenArchangel", "&6&l✦ Seraph of the Abyss &8[&bTier 3 Boss&8]",
+                "2 Souls/mob • 55 Mini-Boss • 250 Boss"),
+        ABYSS("abyss", "&5&l👁 Abyssal Void Rift", 1500, 64, 0, BarColor.PURPLE,
+                new String[]{"VoidReaper", "AbyssalAcolyte"},
+                "VoidStalkerSovereign", "&5👁 Void Stalker Sovereign &8[&7Mini-Boss&8]",
+                "VoidLeviathan", "&5&l👁 Leviathan of the Void &8[&bTier 4 Boss&8]",
+                "3 Souls/mob • 75 Mini-Boss • 325 Boss"),
+        INFERNO("inferno", "&4&l👑 Crimson Demon Throne", 2000, 64, 0, BarColor.RED,
+                new String[]{"HellbladeKnight", "InfernalWarlock"},
+                "SpardaShadowFiend", "&c⚔ Sparda's Shadow Fiend &8[&7Mini-Boss&8]",
+                "EmperorMundus", "&4&l👑 Demon Emperor Mundus &8[&bTier 5 Boss&8]",
+                "4 Souls/mob • 90 Mini-Boss • 400 Boss");
 
-        final String id, title, bossMob, rewardLabel;
+        final String id, title, miniBossMob, miniBossTitle, bossMob, bossTitle, rewardLabel;
         final int cx, cy, cz;
+        final BarColor barColor;
         final String[] waveMobs;
 
-        Tier(String id, String title, int cx, int cy, int cz, String[] waveMobs, String bossMob, String rewardLabel) {
+        Tier(String id, String title, int cx, int cy, int cz, BarColor barColor,
+             String[] waveMobs, String miniBossMob, String miniBossTitle,
+             String bossMob, String bossTitle, String rewardLabel) {
             this.id = id;
             this.title = title;
             this.cx = cx;
             this.cy = cy;
             this.cz = cz;
+            this.barColor = barColor;
             this.waveMobs = waveMobs;
+            this.miniBossMob = miniBossMob;
+            this.miniBossTitle = miniBossTitle;
             this.bossMob = bossMob;
+            this.bossTitle = bossTitle;
             this.rewardLabel = rewardLabel;
         }
     }
@@ -77,12 +104,22 @@ public final class DungeonManager implements Listener {
     private static final class ActiveRun {
         final Tier tier;
         final Set<UUID> players = new HashSet<>();
-        int wave = 0; // 1 = wave 1, 2 = wave 2, 3 = boss
+        int wave = 0; // 1 = vanguard, 2 = mini-boss + guards, 3 = final boss
         int remainingMobs = 0;
         boolean finishing = false;
+        BossBar bossBar = null;
+        String currentBossLabel = null;
 
         ActiveRun(Tier tier) {
             this.tier = tier;
+        }
+
+        void clearBossBar() {
+            if (bossBar != null) {
+                bossBar.removeAll();
+                bossBar = null;
+            }
+            currentBossLabel = null;
         }
     }
 
@@ -92,8 +129,61 @@ public final class DungeonManager implements Listener {
     private World dungeonWorld = null;
 
     public DungeonManager() {
-        // Defer void world creation slightly so server finishes loading worlds first
         Bukkit.getScheduler().runTaskLater(SkillsPro.get(), this::ensureDungeonWorld, 40L);
+        // Live BossBar HP tracker every 5 ticks for every active Mini-Boss & Final Boss!
+        Bukkit.getScheduler().runTaskTimer(SkillsPro.get(), this::tickBossBars, 40L, 5L);
+    }
+
+    private void tickBossBars() {
+        World w = dungeonWorld;
+        if (w == null || activeRuns.isEmpty()) return;
+
+        for (ActiveRun run : activeRuns.values()) {
+            if (run.wave < 2 || run.finishing || run.players.isEmpty()) {
+                run.clearBossBar();
+                continue;
+            }
+
+            // Locate highest max-HP living monster in this arena (the Mini-Boss or Final Boss!)
+            Location center = new Location(w, run.tier.cx, run.tier.cy, run.tier.cz);
+            LivingEntity boss = null;
+            double bestMaxHp = 0;
+            for (Entity e : w.getNearbyEntities(center, 26, 18, 26)) {
+                if (!(e instanceof LivingEntity) || e instanceof Player) continue;
+                LivingEntity le = (LivingEntity) e;
+                if (le.isDead()) continue;
+                AttributeInstance attr = le.getAttribute(Attribute.MAX_HEALTH);
+                double maxHp = attr != null ? attr.getValue() : 20.0;
+                if (maxHp >= 200.0 && maxHp > bestMaxHp) {
+                    bestMaxHp = maxHp;
+                    boss = le;
+                }
+            }
+
+            if (boss == null) {
+                run.clearBossBar();
+                continue;
+            }
+
+            double curHp = Math.max(0.0, boss.getHealth());
+            double prog = Math.min(1.0, Math.max(0.0, curHp / bestMaxHp));
+            String label = run.currentBossLabel != null ? run.currentBossLabel : run.tier.bossTitle;
+            String barTitle = MessageHandler.colorize(label + " &8| &c" + (int) Math.ceil(curHp) + "&7/&c" + (int) bestMaxHp + " HP");
+
+            if (run.bossBar == null) {
+                run.bossBar = Bukkit.createBossBar(barTitle, run.tier.barColor, BarStyle.SEGMENTED_10);
+            } else {
+                run.bossBar.setTitle(barTitle);
+            }
+            run.bossBar.setProgress(prog);
+
+            for (UUID uid : run.players) {
+                Player p = Bukkit.getPlayer(uid);
+                if (p != null && p.isOnline() && !run.bossBar.getPlayers().contains(p)) {
+                    run.bossBar.addPlayer(p);
+                }
+            }
+        }
     }
 
     private World ensureDungeonWorld() {
@@ -126,7 +216,6 @@ public final class DungeonManager implements Listener {
         if (w == null) return;
         builtArenas.add(tier);
 
-        // If floor already exists, skip rebuilding
         if (w.getBlockAt(tier.cx, tier.cy - 1, tier.cz).getType() != Material.AIR) return;
 
         Material floorMain, floorAccent, wallMain, wallAccent, lightBlock, pillarBlock;
@@ -147,7 +236,7 @@ public final class DungeonManager implements Listener {
                 lightBlock = Material.SHROOMLIGHT;
                 pillarBlock = Material.POLISHED_BASALT;
                 break;
-            default: // SANCTUM
+            case SANCTUM:
                 floorMain = Material.QUARTZ_BRICKS;
                 floorAccent = Material.GOLD_BLOCK;
                 wallMain = Material.SMOOTH_QUARTZ;
@@ -155,10 +244,26 @@ public final class DungeonManager implements Listener {
                 lightBlock = Material.SEA_LANTERN;
                 pillarBlock = Material.QUARTZ_PILLAR;
                 break;
+            case ABYSS:
+                floorMain = Material.OBSIDIAN;
+                floorAccent = Material.PURPUR_BLOCK;
+                wallMain = Material.END_STONE_BRICKS;
+                wallAccent = Material.CRYING_OBSIDIAN;
+                lightBlock = Material.SEA_LANTERN;
+                pillarBlock = Material.PURPUR_PILLAR;
+                break;
+            default: // INFERNO
+                floorMain = Material.RED_NETHER_BRICKS;
+                floorAccent = Material.CRYING_OBSIDIAN;
+                wallMain = Material.NETHER_BRICKS;
+                wallAccent = Material.GILDED_BLACKSTONE;
+                lightBlock = Material.SHROOMLIGHT;
+                pillarBlock = Material.CRIMSON_HYPHAE;
+                break;
         }
 
-        int r = 18;
-        int wallH = 9;
+        int r = 19;
+        int wallH = 10;
         int cx = tier.cx, cy = tier.cy, cz = tier.cz;
 
         for (int dx = -r; dx <= r; dx++) {
@@ -166,43 +271,38 @@ public final class DungeonManager implements Listener {
                 double dist = Math.sqrt(dx * dx + dz * dz);
                 if (dist > r + 0.5) continue;
 
-                // Floor (y = cy - 1) & bedrock subfloor (y = cy - 2)
                 w.getBlockAt(cx + dx, cy - 2, cz + dz).setType(Material.BEDROCK, false);
-                boolean ringAccent = (Math.abs(dist - 8.0) < 0.7 || Math.abs(dist - 14.0) < 0.7);
+                boolean ringAccent = (Math.abs(dist - 8.0) < 0.7 || Math.abs(dist - 14.5) < 0.7);
                 Material floor = ringAccent ? floorAccent : floorMain;
                 if (floor == Material.MAGMA_BLOCK && (Math.abs(dx) < 3 && Math.abs(dz) < 3)) floor = floorMain;
                 w.getBlockAt(cx + dx, cy - 1, cz + dz).setType(floor, false);
 
-                // Clear interior air
                 for (int dy = 0; dy <= wallH; dy++) {
                     w.getBlockAt(cx + dx, cy + dy, cz + dz).setType(Material.AIR, false);
                 }
 
-                // Circular arena perimeter wall
                 if (dist >= r - 0.8) {
                     for (int dy = 0; dy <= wallH; dy++) {
-                        Material mat = (dy == 0 || dy == wallH || dy == 4) ? wallAccent : wallMain;
+                        Material mat = (dy == 0 || dy == wallH || dy == 5) ? wallAccent : wallMain;
                         w.getBlockAt(cx + dx, cy + dy, cz + dz).setType(mat, false);
                     }
                     if ((dx + dz) % 5 == 0) {
-                        w.getBlockAt(cx + dx, cy + 4, cz + dz).setType(lightBlock, false);
+                        w.getBlockAt(cx + dx, cy + 5, cz + dz).setType(lightBlock, false);
                     }
                 }
             }
         }
 
-        // 8 atmospheric grand pillars around radius 11
         for (int i = 0; i < 8; i++) {
             double ang = (i * Math.PI * 2.0) / 8.0;
-            int px = cx + (int) Math.round(Math.cos(ang) * 11.0);
-            int pz = cz + (int) Math.round(Math.sin(ang) * 11.0);
+            int px = cx + (int) Math.round(Math.cos(ang) * 11.5);
+            int pz = cz + (int) Math.round(Math.sin(ang) * 11.5);
             for (int dy = 0; dy <= wallH - 1; dy++) {
                 w.getBlockAt(px, cy + dy, pz).setType(pillarBlock, false);
             }
             w.getBlockAt(px, cy + wallH, pz).setType(lightBlock, false);
         }
 
-        // Center summon altar glow
         w.getBlockAt(cx, cy - 1, cz).setType(lightBlock, false);
     }
 
@@ -220,37 +320,45 @@ public final class DungeonManager implements Listener {
             teleportToOverworld(player);
             return;
         }
-
         if (cmd.equals("dungeons") || cmd.equals("dglist")) {
             event.setCancelled(true);
             sendDungeonMenu(player);
             return;
         }
-
         if (cmd.equals("crypt") || cmd.equals("playcrypt")) {
             event.setCancelled(true);
             joinDungeon(player, Tier.CRYPT);
             return;
         }
-
         if (cmd.equals("citadel") || cmd.equals("playcitadel")) {
             event.setCancelled(true);
             joinDungeon(player, Tier.CITADEL);
             return;
         }
-
         if (cmd.equals("sanctum") || cmd.equals("playsanctum")) {
             event.setCancelled(true);
             joinDungeon(player, Tier.SANCTUM);
+            return;
+        }
+        if (cmd.equals("abyss") || cmd.equals("playabyss")) {
+            event.setCancelled(true);
+            joinDungeon(player, Tier.ABYSS);
+            return;
+        }
+        if (cmd.equals("inferno") || cmd.equals("playinferno")) {
+            event.setCancelled(true);
+            joinDungeon(player, Tier.INFERNO);
         }
     }
 
     private void sendDungeonMenu(Player player) {
         player.sendMessage(MessageHandler.colorize("&8&m──────────&r &6&l✦ ONE EYE DUNGEONS ✦ &8&m──────────"));
-        player.sendMessage(MessageHandler.colorize(" &3/crypt   &8— &fTier 1: Crypt of Fallen Souls &8(&b1 Soul/mob • 100 Boss&8)"));
-        player.sendMessage(MessageHandler.colorize(" &c/citadel &8— &fTier 2: Mordor Demon Citadel &8(&b1 Soul/mob • 150 Boss&8)"));
-        player.sendMessage(MessageHandler.colorize(" &6/sanctum &8— &fTier 3: Anor Londo Sanctum   &8(&b2 Souls/mob • 250 Boss&8)"));
-        player.sendMessage(MessageHandler.colorize(" &a/overworld &8— &7Return instantly to the Overworld spawn"));
+        player.sendMessage(MessageHandler.colorize(" &3/crypt   &8— &fTier 1: Crypt of Fallen Souls &8(&b1/25/100 Souls&8)"));
+        player.sendMessage(MessageHandler.colorize(" &c/citadel &8— &fTier 2: Mordor Demon Citadel &8(&b1/40/150 Souls&8)"));
+        player.sendMessage(MessageHandler.colorize(" &6/sanctum &8— &fTier 3: Anor Londo Sanctum   &8(&b2/55/250 Souls&8)"));
+        player.sendMessage(MessageHandler.colorize(" &5/abyss   &8— &fTier 4: Abyssal Void Rift    &8(&b3/75/325 Souls&8)"));
+        player.sendMessage(MessageHandler.colorize(" &4/inferno &8— &fTier 5: Crimson Demon Throne &8(&b4/90/400 Souls&8)"));
+        player.sendMessage(MessageHandler.colorize(" &a/overworld &8— &7Return instantly to Overworld spawn"));
         player.sendMessage(MessageHandler.colorize("&8&m──────────────────────────────────────────"));
     }
 
@@ -280,13 +388,12 @@ public final class DungeonManager implements Listener {
             return;
         }
         ensureArenaBuilt(tier);
-
-        // Leave any previous run first
         removePlayerFromRun(player);
 
         ActiveRun run = activeRuns.get(tier);
         boolean startNew = (run == null || run.finishing);
         if (startNew) {
+            if (run != null) run.clearBossBar();
             clearArenaMobs(tier);
             run = new ActiveRun(tier);
             activeRuns.put(tier, run);
@@ -295,8 +402,7 @@ public final class DungeonManager implements Listener {
         run.players.add(player.getUniqueId());
         playerRun.put(player.getUniqueId(), tier);
 
-        // Teleport to south entrance of the circular arena facing center
-        Location entry = new Location(w, tier.cx + 0.5, tier.cy + 0.5, tier.cz + 13.5, 180f, 0f);
+        Location entry = new Location(w, tier.cx + 0.5, tier.cy + 0.5, tier.cz + 14.0, 180f, 0f);
         player.teleport(entry);
         player.setFallDistance(0f);
         AttributeInstance maxHp = player.getAttribute(Attribute.MAX_HEALTH);
@@ -315,6 +421,7 @@ public final class DungeonManager implements Listener {
 
     private void spawnWave(ActiveRun run, int waveNum) {
         if (activeRuns.get(run.tier) != run || run.players.isEmpty()) {
+            run.clearBossBar();
             activeRuns.remove(run.tier);
             return;
         }
@@ -322,13 +429,14 @@ public final class DungeonManager implements Listener {
         if (w == null) return;
 
         run.wave = waveNum;
+        run.clearBossBar();
         Random rnd = new Random();
         int cx = run.tier.cx, cy = run.tier.cy, cz = run.tier.cz;
 
-        if (waveNum <= 2) {
-            int count = (waveNum == 1) ? 6 : 8;
+        if (waveNum == 1) {
+            int count = 6;
             run.remainingMobs = count;
-            broadcastToRun(run, "&e&l⚔ WAVE " + waveNum + "/2 &8— &fDefeat all &c" + count + " &fdungeon enemies!");
+            broadcastToRun(run, "&e&l⚔ WAVE 1/3 — VANGUARD &8— &fDefeat all &c" + count + " &felite enemies!");
             for (int i = 0; i < count; i++) {
                 double ang = (i * Math.PI * 2.0) / count;
                 int sx = cx + (int) Math.round(Math.cos(ang) * (5 + rnd.nextInt(5)));
@@ -336,17 +444,40 @@ public final class DungeonManager implements Listener {
                 String mob = run.tier.waveMobs[i % run.tier.waveMobs.length];
                 spawnMythicMob(mob, DUNGEON_WORLD, sx, cy + 1, sz);
             }
-        } else {
-            run.remainingMobs = 1;
-            broadcastToRun(run, "&4&l☠ BOSS WAVE &8— &cThe Dungeon Boss has awakened!");
+        } else if (waveNum == 2) {
+            // Wave 2: MINI-BOSS + 4 Elite Guards!
+            int guards = 4;
+            run.remainingMobs = guards + 1;
+            run.currentBossLabel = run.tier.miniBossTitle;
+            broadcastToRun(run, "&6&l☠ WAVE 2/3 — MINI-BOSS &8— " + run.tier.miniBossTitle + " &f+ " + guards + " Guards!");
             for (UUID uid : run.players) {
                 Player p = Bukkit.getPlayer(uid);
                 if (p != null && p.isOnline()) {
-                    p.sendTitle(MessageHandler.colorize("&4&l☠ BOSS AWAKENED ☠"), MessageHandler.colorize(run.tier.title), 10, 45, 15);
-                    XSound.ENTITY_ENDER_DRAGON_GROWL.record().withVolume(0.8f).withPitch(0.85f).soundPlayer().forPlayers(p).play();
+                    p.sendTitle(MessageHandler.colorize("&6&l⚔ MINI-BOSS ⚔"), MessageHandler.colorize(run.tier.miniBossTitle), 10, 40, 15);
+                    XSound.ENTITY_RAVAGER_ROAR.record().withVolume(0.8f).withPitch(0.95f).soundPlayer().forPlayers(p).play();
                 }
             }
-            spawnMythicMob(run.tier.bossMob, DUNGEON_WORLD, cx, cy + 1, cz - 4);
+            spawnMythicMob(run.tier.miniBossMob, DUNGEON_WORLD, cx, cy + 1, cz - 4);
+            for (int i = 0; i < guards; i++) {
+                double ang = (i * Math.PI * 2.0) / guards;
+                int sx = cx + (int) Math.round(Math.cos(ang) * 7.0);
+                int sz = cz + (int) Math.round(Math.sin(ang) * 7.0);
+                String mob = run.tier.waveMobs[i % run.tier.waveMobs.length];
+                spawnMythicMob(mob, DUNGEON_WORLD, sx, cy + 1, sz);
+            }
+        } else {
+            // Wave 3: FINAL BOSS!
+            run.remainingMobs = 1;
+            run.currentBossLabel = run.tier.bossTitle;
+            broadcastToRun(run, "&4&l☠ FINAL BOSS &8— " + run.tier.bossTitle + " &chas awakened!");
+            for (UUID uid : run.players) {
+                Player p = Bukkit.getPlayer(uid);
+                if (p != null && p.isOnline()) {
+                    p.sendTitle(MessageHandler.colorize("&4&l☠ FINAL BOSS ☠"), MessageHandler.colorize(run.tier.bossTitle), 10, 50, 15);
+                    XSound.ENTITY_ENDER_DRAGON_GROWL.record().withVolume(0.9f).withPitch(0.8f).soundPlayer().forPlayers(p).play();
+                }
+            }
+            spawnMythicMob(run.tier.bossMob, DUNGEON_WORLD, cx, cy + 1, cz - 5);
         }
     }
 
@@ -359,7 +490,7 @@ public final class DungeonManager implements Listener {
         World w = ensureDungeonWorld();
         if (w == null) return;
         Location c = new Location(w, tier.cx, tier.cy, tier.cz);
-        for (Entity e : w.getNearbyEntities(c, 26, 18, 26)) {
+        for (Entity e : w.getNearbyEntities(c, 28, 20, 28)) {
             if (e instanceof LivingEntity && !(e instanceof Player)) {
                 e.remove();
             }
@@ -372,7 +503,6 @@ public final class DungeonManager implements Listener {
         if (dead instanceof Player) return;
         if (!DUNGEON_WORLD.equals(dead.getWorld().getName())) return;
 
-        // Identify which arena this mob died in
         Location loc = dead.getLocation();
         Tier matched = null;
         for (Tier t : Tier.values()) {
@@ -386,49 +516,64 @@ public final class DungeonManager implements Listener {
         ActiveRun run = activeRuns.get(matched);
         if (run == null || run.finishing) return;
 
-        run.remainingMobs = Math.max(0, run.remainingMobs - 1);
-        if (run.remainingMobs > 0) {
-            for (UUID uid : run.players) {
-                Player p = Bukkit.getPlayer(uid);
-                if (p != null && p.isOnline()) {
-                    p.sendActionBar(MessageHandler.colorize("&6Wave " + run.wave + " &8| &c" + run.remainingMobs + " &7enemies remaining"));
+        // Ignore extra summoned minions (e.g. boss summons) when counting wave completion by checking remaining alive mobs in arena!
+        Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> {
+            if (activeRuns.get(run.tier) != run || run.finishing) return;
+            World w = ensureDungeonWorld();
+            if (w == null) return;
+            Location c = new Location(w, run.tier.cx, run.tier.cy, run.tier.cz);
+            int alive = 0;
+            for (Entity e : w.getNearbyEntities(c, 26, 18, 26)) {
+                if (e instanceof LivingEntity && !(e instanceof Player) && !e.isDead()) {
+                    alive++;
                 }
             }
-            return;
-        }
-
-        if (run.wave == 1) {
-            broadcastToRun(run, "&a✦ Wave 1 cleared! &eWave 2 begins in 4 seconds...");
-            Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> spawnWave(run, 2), 80L);
-        } else if (run.wave == 2) {
-            broadcastToRun(run, "&a✦ Wave 2 cleared! &cPrepare for the Dungeon Boss in 4 seconds...");
-            Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> spawnWave(run, 3), 80L);
-        } else if (run.wave == 3) {
-            run.finishing = true;
-            broadcastToRun(run, "&6&l✦ DUNGEON CLEARED! &aRun &e/" + run.tier.id + " &ato run again, or &e/overworld &ato return!");
-            for (UUID uid : run.players) {
-                Player p = Bukkit.getPlayer(uid);
-                if (p != null && p.isOnline()) {
-                    p.sendTitle(MessageHandler.colorize("&6&l✦ VICTORY ✦"), MessageHandler.colorize("&aDungeon Cleared! Returning in 15s..."), 10, 60, 15);
-                    XSound.UI_TOAST_CHALLENGE_COMPLETE.record().withVolume(0.9f).withPitch(1.0f).soundPlayer().forPlayers(p).play();
-                }
-            }
-            final Tier doneTier = run.tier;
-            new BukkitRunnable() {
-                @Override
-                public void run() {
-                    ActiveRun cur = activeRuns.get(doneTier);
-                    if (cur != run) return;
-                    for (UUID uid : new HashSet<>(run.players)) {
-                        Player p = Bukkit.getPlayer(uid);
-                        if (p != null && p.isOnline() && DUNGEON_WORLD.equals(p.getWorld().getName())) {
-                            teleportToOverworld(p);
-                        }
+            run.remainingMobs = alive;
+            if (alive > 0) {
+                for (UUID uid : run.players) {
+                    Player p = Bukkit.getPlayer(uid);
+                    if (p != null && p.isOnline()) {
+                        p.sendActionBar(MessageHandler.colorize("&6Wave " + run.wave + "/3 &8| &c" + alive + " &7enemies remaining"));
                     }
-                    activeRuns.remove(doneTier);
                 }
-            }.runTaskLater(SkillsPro.get(), 300L);
-        }
+                return;
+            }
+
+            run.clearBossBar();
+            if (run.wave == 1) {
+                broadcastToRun(run, "&a✦ Wave 1 cleared! &6Mini-Boss spawns in 4 seconds...");
+                Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> spawnWave(run, 2), 80L);
+            } else if (run.wave == 2) {
+                broadcastToRun(run, "&a✦ Mini-Boss defeated! &4Final Boss awakens in 4 seconds...");
+                Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> spawnWave(run, 3), 80L);
+            } else if (run.wave == 3) {
+                run.finishing = true;
+                broadcastToRun(run, "&6&l✦ DUNGEON CLEARED! &aRun &e/" + run.tier.id + " &ato run again, or &e/overworld &ato return!");
+                for (UUID uid : run.players) {
+                    Player p = Bukkit.getPlayer(uid);
+                    if (p != null && p.isOnline()) {
+                        p.sendTitle(MessageHandler.colorize("&6&l✦ VICTORY ✦"), MessageHandler.colorize("&aDungeon Cleared! Returning in 15s..."), 10, 60, 15);
+                        XSound.UI_TOAST_CHALLENGE_COMPLETE.record().withVolume(0.9f).withPitch(1.0f).soundPlayer().forPlayers(p).play();
+                    }
+                }
+                final Tier doneTier = run.tier;
+                new BukkitRunnable() {
+                    @Override
+                    public void run() {
+                        ActiveRun cur = activeRuns.get(doneTier);
+                        if (cur != run) return;
+                        for (UUID uid : new HashSet<>(run.players)) {
+                            Player p = Bukkit.getPlayer(uid);
+                            if (p != null && p.isOnline() && DUNGEON_WORLD.equals(p.getWorld().getName())) {
+                                teleportToOverworld(p);
+                            }
+                        }
+                        run.clearBossBar();
+                        activeRuns.remove(doneTier);
+                    }
+                }.runTaskLater(SkillsPro.get(), 300L);
+            }
+        }, 2L);
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -468,7 +613,9 @@ public final class DungeonManager implements Listener {
         ActiveRun run = activeRuns.get(t);
         if (run != null) {
             run.players.remove(player.getUniqueId());
+            if (run.bossBar != null) run.bossBar.removePlayer(player);
             if (run.players.isEmpty()) {
+                run.clearBossBar();
                 activeRuns.remove(t);
                 clearArenaMobs(t);
             }

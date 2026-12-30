@@ -11,7 +11,7 @@ options:
   # ==========================================================
   sell-weapon-vergil:
     name: "&b&l⚡ Yamato, Blade of Sparda"
-    material: NETHERITE_SWORD
+    material: DIAMOND_SWORD
     skills-item: weapon-vergil
     glow: true
     flags: [ HIDE_ATTRIBUTES ]
@@ -275,7 +275,7 @@ options:
   # ==========================================================
   sell-weapon-dragoon:
     name: "&6&l⚡ Dragonslayer Spear"
-    material: NETHERITE_SPEAR
+    material: GOLDEN_SPEAR
     skills-item: weapon-dragoon
     glow: true
     flags: [ HIDE_ATTRIBUTES ]
