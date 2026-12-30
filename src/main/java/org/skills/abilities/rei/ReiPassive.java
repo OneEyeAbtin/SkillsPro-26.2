@@ -54,9 +54,9 @@ public class ReiPassive extends Ability {
     public static double getSyncDamageMultiplier(Player player) {
         double p = getSyncProgress(player);
         double lf = getLevelFactor(player);
-        if (p >= 0.90) return 1.20 + (0.20 * lf); // 90-100% Berserk Sync: +20% -> +40%
-        if (p >= 0.60) return 1.12 + (0.12 * lf); // +12% -> +24%
-        if (p >= 0.30) return 1.05 + (0.07 * lf); // +5%  -> +12%
+        if (p >= 0.90) return 1.15 + (0.15 * lf); // 90-100% Berserk Sync: +15% -> +30% (balanced!)
+        if (p >= 0.60) return 1.09 + (0.09 * lf); // +9% -> +18%
+        if (p >= 0.30) return 1.04 + (0.05 * lf); // +4% -> +9%
         return 1.0;
     }
 
@@ -91,22 +91,22 @@ public class ReiPassive extends Ability {
             }
         }, 40L, 40L);
 
-        // Subtle golden-orange A.T. Field shimmer at >= 60% Sync
+        // Visible golden-orange A.T. Field shimmer + crimson Longinus sparks at >= 60% Sync
         ParticleDisplay atGold = ParticleDisplay.of(XParticle.DUST)
-                .withColor(new Color(255, 165, 35), 0.9f).withCount(2).offset(0.35, 0.25, 0.35);
+                .withColor(new Color(255, 165, 30), 1.2f).withCount(4).offset(0.6, 0.2, 0.6);
         ParticleDisplay longinusRed = ParticleDisplay.of(XParticle.DUST)
-                .withColor(new Color(220, 20, 40), 0.95f).withCount(1).offset(0.3, 0.35, 0.3);
+                .withColor(new Color(235, 20, 40), 1.25f).withCount(3).offset(0.5, 0.25, 0.5);
 
         Bukkit.getScheduler().runTaskTimerAsynchronously(SkillsPro.get(), () -> {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 double p = getSyncProgress(player);
                 if (p >= 0.60) {
-                    Location loc = player.getLocation().add(0, 0.75, 0);
+                    Location loc = player.getLocation().add(0, 0.22, 0);
                     atGold.spawn(loc);
                     if (p >= 0.90) longinusRed.spawn(loc);
                 }
             }
-        }, 20L, 6L);
+        }, 20L, 4L);
     }
 
     private static void applyEffect(Player player, XPotion xpotion, int durationTicks, int amplifier) {
@@ -184,8 +184,15 @@ public class ReiPassive extends Ability {
                 double sync = getSyncProgress(player);
                 double mult = getSyncDamageMultiplier(player);
                 if (mult > 1.0) event.setDamage(event.getDamage() * mult);
-                // Practical >=90% Berserk Sync bonus: level-scaled A.T. Field piercing damage (3 -> 9 dmg)!
-                if (sync >= 0.90) event.setDamage(event.getDamage() + 3.0 + (6.0 * getLevelFactor(player)));
+                // Practical >=90% Berserk Sync bonus: visible A.T. Field piercing burst (balanced 2 -> 5 dmg)!
+                if (sync >= 0.90) {
+                    double bonus = 2.0 + (3.0 * getLevelFactor(player));
+                    event.setDamage(event.getDamage() + bonus);
+                    Location tLoc = event.getEntity().getLocation().add(0, 1.1, 0);
+                    tLoc.getWorld().spawnParticle(org.bukkit.Particle.DUST, tLoc, 8, 0.35, 0.4, 0.35, 0,
+                            new org.bukkit.Particle.DustOptions(org.bukkit.Color.fromRGB(255, 165, 25), 1.35f));
+                    player.sendActionBar("§6§l⬡ BERSERK SYNC PIERCE §8— §c+" + String.format(java.util.Locale.US, "%.1f", bonus) + " Dmg!");
+                }
                 if (LAST_HIT.getIfPresent(player.getUniqueId()) == null) {
                     double gain = getScaling(info, "gain");
                     if (gain <= 0) gain = 6.0;
@@ -195,14 +202,20 @@ public class ReiPassive extends Ability {
             }
         }
 
-        // Passive A.T. Field mitigation when Sync >= 30%
+        // Passive A.T. Field mitigation when Sync >= 30% (with visible golden octagonal barrier flash!)
         if (!commonDamageCheckupReverse(event)) {
             Player victim = (Player) event.getEntity();
             SkilledPlayer victimInfo = checkup(victim);
             if (victimInfo != null && getSyncProgress(victim) >= 0.30) {
-                double mitigation = Math.min(30.0, Math.max(10.0, getScaling(victimInfo, "at-reduction")));
+                double mitigation = Math.min(28.0, Math.max(10.0, getScaling(victimInfo, "at-reduction")));
                 event.setDamage(event.getDamage() * (1.0 - (mitigation / 100.0)));
-                addSync(victim, -4.0);
+                Location c = victim.getLocation().add(0, 1.1, 0);
+                for (int i = 0; i < 8; i++) {
+                    double ang = (i * Math.PI * 2.0) / 8.0;
+                    c.getWorld().spawnParticle(org.bukkit.Particle.DUST, c.getX() + Math.cos(ang) * 1.1, c.getY(), c.getZ() + Math.sin(ang) * 1.1,
+                            1, 0.02, 0.02, 0.02, 0, new org.bukkit.Particle.DustOptions(org.bukkit.Color.fromRGB(255, 170, 28), 1.25f));
+                }
+                addSync(victim, -2.5);
             }
         }
     }

@@ -39,9 +39,9 @@ public class DantePassive extends Ability {
     private static final Map<UUID, Long> LAST_COMBAT = new ConcurrentHashMap<>();
 
     private static final Cache<UUID, Long> LAST_ATTACK = CacheBuilder.newBuilder()
-            .expireAfterWrite(450, TimeUnit.MILLISECONDS).build();
-    private static final Cache<UUID, Long> GREATSWORD_LIFESTEAL_CD = CacheBuilder.newBuilder()
-            .expireAfterWrite(850, TimeUnit.MILLISECONDS).build();
+            .expireAfterWrite(400, TimeUnit.MILLISECONDS).build();
+    private static final Cache<UUID, Long> STYLE_LOSS_CD = CacheBuilder.newBuilder()
+            .expireAfterWrite(2500, TimeUnit.MILLISECONDS).build();
 
     public static String getStyleRankLabel(double progress) {
         if (progress >= 0.92) return "&c&lSSS &4&lSMOKIN' SEXY STYLE!";
@@ -99,24 +99,24 @@ public class DantePassive extends Ability {
             }
         }, 40L, 40L);
 
-        // Crimson Style aura at S-rank and above
+        // Crisp crimson-gold Style Rank floor sparks at S-rank and above
         ParticleDisplay crimson = ParticleDisplay.of(XParticle.DUST)
-                .withColor(new Color(220, 20, 45), 1.0f).withCount(2).offset(0.35, 0.3, 0.35);
+                .withColor(new Color(235, 22, 48), 1.15f).withCount(3).offset(0.55, 0.15, 0.55);
         ParticleDisplay flame = ParticleDisplay.of(XParticle.FLAME)
-                .withCount(1).offset(0.35, 0.4, 0.35).withExtra(0.015);
+                .withCount(3).offset(0.5, 0.25, 0.5).withExtra(0.025);
 
         Bukkit.getScheduler().runTaskTimerAsynchronously(SkillsPro.get(), () -> {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 BossBar bar = STYLE_BARS.get(player.getUniqueId());
                 if (bar != null && bar.getProgress() >= 0.64) {
-                    Location loc = player.getLocation().add(0, 0.85, 0);
+                    Location loc = player.getLocation().add(0, 0.2, 0);
                     crimson.spawn(loc);
                     if (bar.getProgress() >= 0.92) {
                         flame.spawn(loc);
                     }
                 }
             }
-        }, 20L, 5L);
+        }, 20L, 4L);
     }
 
     private static void applyEffect(Player player, XPotion xpotion, int durationTicks, int amplifier) {
@@ -196,24 +196,34 @@ public class DantePassive extends Ability {
 
                 if (LAST_ATTACK.getIfPresent(player.getUniqueId()) == null) {
                     double gain = getScaling(info, "gain");
-                    if (gain <= 0) gain = 6.0;
+                    if (gain <= 0) gain = 9.0;
                     addStyle(player, gain);
-                    // Practical S / SS / SSS bonus: level-scaled Energy refund + Lv.50+ SSS twin ricochet proc!
+                    // Practical S / SS / SSS bonus: visible Energy refund + visible Ebony & Ivory twin ricochet shots at S+!
                     BossBar sBar = STYLE_BARS.get(player.getUniqueId());
                     if (sBar != null) {
                         double sp = sBar.getProgress();
                         double lf = getLevelFactor(player);
                         if (sp >= 0.92) {
                             info.chargeEnergy(4.0 + (3.0 * lf));
-                            if (info.getLevel() >= 50 && event.getEntity() instanceof org.bukkit.entity.LivingEntity
-                                    && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < 0.22) {
+                            if (event.getEntity() instanceof org.bukkit.entity.LivingEntity
+                                    && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < 0.32) {
                                 org.bukkit.entity.LivingEntity target = (org.bukkit.entity.LivingEntity) event.getEntity();
                                 final double shotDmg = 4.0 + (4.0 * lf);
+                                Location start = player.getEyeLocation().add(0, -0.35, 0);
+                                Location end = target.getLocation().add(0, 1.1, 0);
+                                org.bukkit.util.Vector diff = end.toVector().subtract(start.toVector());
+                                for (int s = 1; s <= 10; s++) {
+                                    Location pt = start.clone().add(diff.clone().multiply(s / 10.0));
+                                    pt.getWorld().spawnParticle(org.bukkit.Particle.DUST, pt, 1, 0.02, 0.02, 0.02, 0,
+                                            new org.bukkit.Particle.DustOptions(s % 2 == 0 ? org.bukkit.Color.fromRGB(245, 245, 255) : org.bukkit.Color.fromRGB(35, 25, 35), 1.3f));
+                                }
+                                com.cryptomorin.xseries.XSound.ENTITY_FIREWORK_ROCKET_BLAST.record().withVolume(0.75f).withPitch(1.65f).soundPlayer().atLocation(start).play();
+                                player.sendActionBar("§4§l🔥 SSS RICOCHET §8— §eTwin Shot + Energy Refund!");
                                 Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> {
                                     if (target.isValid() && !target.isDead()) {
                                         target.setNoDamageTicks(0);
                                         org.skills.managers.DamageManager.damage(target, player, shotDmg);
-                                        target.getWorld().spawnParticle(org.bukkit.Particle.FLAME, target.getLocation().add(0, 1.1, 0), 8, 0.25, 0.3, 0.25, 0.04);
+                                        target.getWorld().spawnParticle(org.bukkit.Particle.FLAME, target.getLocation().add(0, 1.1, 0), 10, 0.3, 0.3, 0.3, 0.05);
                                     }
                                 }, 2L);
                             }
@@ -228,13 +238,19 @@ public class DantePassive extends Ability {
             }
         }
 
+        // Gentle, cooldown-gated Style loss on hit (max once per 2.5s, only -3%, or -1.5% in Devil Trigger armor!)
         if (!commonDamageCheckupReverse(event)) {
             Player victim = (Player) event.getEntity();
             SkilledPlayer victimInfo = checkup(victim);
-            if (victimInfo != null && !DanteRoyalGuard.isGuarding(victim)) {
-                double loss = getScaling(victimInfo, "loss");
-                if (loss <= 0) loss = 10.0;
-                addStyle(victim, -loss);
+            if (victimInfo != null && !DanteRoyalGuard.isGuarding(victim) && event.getFinalDamage() >= 1.0) {
+                if (STYLE_LOSS_CD.getIfPresent(victim.getUniqueId()) == null) {
+                    STYLE_LOSS_CD.put(victim.getUniqueId(), System.currentTimeMillis());
+                    double loss = 3.0;
+                    if ("ARMOR_DANTE".equals(org.skills.managers.MythicArmorSetManager.getEquippedFullSet(victim))) {
+                        loss = 1.5;
+                    }
+                    addStyle(victim, -loss);
+                }
             }
         }
     }

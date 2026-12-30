@@ -380,19 +380,18 @@ public final class MythicArmorSetManager implements Listener {
         long now = System.currentTimeMillis();
         Material held = player.getInventory().getItemInMainHand().getType();
 
-        // 1. VERGIL — +20% Melee Crit + Visible 3rd-Hit Mirage Blade Barrage (+12 follow-up dmg bypassing i-frames!)
+        // 1. VERGIL — Balanced +10% Melee Crit + Visible 3rd-Hit Mirage Blade Barrage (+8 follow-up dmg!)
         if ("ARMOR_VERGIL".equals(setId)) {
-            event.setDamage(event.getDamage() * 1.20);
+            event.setDamage(event.getDamage() * 1.10);
             int hits = VERGIL_HIT_COUNT.merge(player.getUniqueId(), 1, Integer::sum);
             if (hits >= 3) {
                 VERGIL_HIT_COUNT.put(player.getUniqueId(), 0);
                 applyEffect(target, XPotion.SLOWNESS, 45, 1);
-                player.sendActionBar("§b§l⚡ MIRAGE BARRAGE §8(§f3rd Strike — +12 Bonus Dmg!§8)");
+                player.sendActionBar("§b§l⚡ MIRAGE BARRAGE §8(§f3rd Strike — +8 Bonus Dmg!§8)");
 
                 Location origin = player.getEyeLocation();
                 Location tLoc = target.getLocation().add(0, 1.1, 0);
                 World w = tLoc.getWorld();
-                // Draw 3 glowing cyan Mirage Blade lances slicing from Vergil's shoulders straight through the target!
                 Vector right = origin.getDirection().clone().setY(0).crossProduct(new Vector(0, 1, 0));
                 if (right.lengthSquared() < 0.01) right = new Vector(1, 0, 0);
                 right.normalize();
@@ -409,11 +408,10 @@ public final class MythicArmorSetManager implements Listener {
                 XSound.ENTITY_PLAYER_ATTACK_SWEEP.record().withVolume(0.95f).withPitch(1.75f).soundPlayer().atLocation(tLoc).play();
                 XSound.ITEM_TRIDENT_THROW.record().withVolume(0.8f).withPitch(1.9f).soundPlayer().atLocation(tLoc).play();
 
-                // Apply follow-up Mirage Blade damage 2 ticks later bypassing i-frames so the player visibly chunks the enemy!
                 Bukkit.getScheduler().runTaskLater(org.skills.main.SkillsPro.get(), () -> {
                     if (target.isValid() && !target.isDead()) {
                         target.setNoDamageTicks(0);
-                        DamageManager.damage(target, player, 12.0);
+                        DamageManager.damage(target, player, 8.0);
                     }
                     int splash = 0;
                     for (Entity e : w.getNearbyEntities(tLoc, 4.5, 2.5, 4.5)) {
@@ -421,7 +419,7 @@ public final class MythicArmorSetManager implements Listener {
                         if (EntityUtil.filterEntity(player, e) || e == target) continue;
                         LivingEntity near = (LivingEntity) e;
                         near.setNoDamageTicks(0);
-                        DamageManager.damage(near, player, 8.0);
+                        DamageManager.damage(near, player, 6.0);
                         splash++;
                     }
                 }, 2L);

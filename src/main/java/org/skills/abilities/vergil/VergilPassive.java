@@ -74,11 +74,11 @@ public class VergilPassive extends Ability {
         double lf = getLevelFactor(player);
         switch (lvl) {
             case 3:
-                return 1.25 + (0.20 * lf); // +25% (Lv.1) -> +45% (Lv.100)
+                return 1.18 + (0.14 * lf); // +18% (Lv.1) -> +32% (Lv.100) balanced!
             case 2:
-                return 1.15 + (0.12 * lf); // +15% -> +27%
+                return 1.10 + (0.10 * lf); // +10% -> +20%
             case 1:
-                return 1.08 + (0.07 * lf); // +8% -> +15%
+                return 1.05 + (0.05 * lf); // +5% -> +10%
             default:
                 return 1.0;
         }
@@ -132,19 +132,22 @@ public class VergilPassive extends Ability {
             }
         }, 20L, 20L);
 
-        // Sleek cyan Motivation shimmer at Level 2+ (boot-level so first-person stays clean)
+        // Crisp rising cyan Yamato energy around boots at Level 2+ (clear & eye-pleasing!)
         ParticleDisplay aura = ParticleDisplay.of(XParticle.SOUL_FIRE_FLAME)
-                .withCount(1).offset(0.35, 0.1, 0.35).withExtra(0.01);
+                .withCount(3).offset(0.55, 0.15, 0.55).withExtra(0.02);
+        ParticleDisplay maxSpark = ParticleDisplay.of(XParticle.END_ROD)
+                .withCount(2).offset(0.45, 0.25, 0.45).withExtra(0.02);
 
         Bukkit.getScheduler().runTaskTimerAsynchronously(SkillsPro.get(), () -> {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 int motivation = getMotivationLevel(player);
                 if (motivation >= 2) {
-                    Location loc = player.getLocation().add(0, 0.15, 0);
+                    Location loc = player.getLocation().add(0, 0.18, 0);
                     aura.spawn(loc);
+                    if (motivation >= 3) maxSpark.spawn(loc);
                 }
             }
-        }, 20L, 6L);
+        }, 20L, 4L);
     }
 
     private static void applyEffect(Player player, XPotion xpotion, int durationTicks, int amplifier) {
@@ -261,19 +264,22 @@ public class VergilPassive extends Ability {
                     event.setDamage(event.getDamage() * mult);
                 }
 
-                // Lv.3 MAX MOTIVATION: level-scaled chance (15% -> 28%) to proc mini-Judgement Cut (5 -> 11 dmg)!
+                // Lv.3 MAX MOTIVATION: clear visual cyan X-slash + ActionBar cue (balanced 4 -> 7 dmg)!
                 double lf = getLevelFactor(player);
-                double jcChance = 0.15 + (0.13 * lf);
-                final double jcDmg = 5.0 + (6.0 * lf);
+                double jcChance = 0.18 + (0.12 * lf);
+                final double jcDmg = 4.0 + (3.0 * lf);
                 if (getMotivationLevel(player) >= 3 && event.getEntity() instanceof LivingEntity
                         && ThreadLocalRandom.current().nextDouble() < jcChance) {
                     LivingEntity target = (LivingEntity) event.getEntity();
                     Location tLoc = target.getLocation().add(0, 1.1, 0);
-                    for (int i = -4; i <= 4; i++) {
-                        tLoc.getWorld().spawnParticle(Particle.DUST, tLoc.getX() + i * 0.22, tLoc.getY() + i * 0.14, tLoc.getZ(),
-                                1, 0.02, 0.02, 0.02, 0, new Particle.DustOptions(Color.fromRGB(0, 235, 255), 1.3f));
+                    for (int i = -5; i <= 5; i++) {
+                        tLoc.getWorld().spawnParticle(Particle.DUST, tLoc.getX() + i * 0.28, tLoc.getY() + i * 0.18, tLoc.getZ(),
+                                1, 0.02, 0.02, 0.02, 0, new Particle.DustOptions(Color.fromRGB(0, 235, 255), 1.45f));
+                        tLoc.getWorld().spawnParticle(Particle.DUST, tLoc.getX() - i * 0.28, tLoc.getY() + i * 0.18, tLoc.getZ(),
+                                1, 0.02, 0.02, 0.02, 0, new Particle.DustOptions(Color.fromRGB(130, 245, 255), 1.35f));
                     }
-                    XSound.ENTITY_PLAYER_ATTACK_SWEEP.record().withVolume(0.7f).withPitch(1.85f).soundPlayer().atLocation(tLoc).play();
+                    XSound.ENTITY_PLAYER_ATTACK_SWEEP.record().withVolume(0.85f).withPitch(1.85f).soundPlayer().atLocation(tLoc).play();
+                    player.sendActionBar("§b§l⚡ MOTIVATION CUT §8— §f+" + String.format(java.util.Locale.US, "%.1f", jcDmg) + " Spatial Dmg!");
                     Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> {
                         if (target.isValid() && !target.isDead()) {
                             target.setNoDamageTicks(0);

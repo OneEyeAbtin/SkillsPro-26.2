@@ -159,6 +159,23 @@ public class TitanPassive extends Ability {
                 }
             }
         }, 40L, 40L);
+
+        // Live swirling volcanic Mordor Wrath aura around Sauron's boots at >=60% Wrath!
+        ParticleDisplay magma = ParticleDisplay.of(XParticle.DUST)
+                .withColor(new Color(255, 72, 10), 1.25f).withCount(4).offset(0.55, 0.15, 0.55);
+        ParticleDisplay ember = ParticleDisplay.of(XParticle.FLAME)
+                .withCount(3).offset(0.5, 0.25, 0.5).withExtra(0.025);
+
+        Bukkit.getScheduler().runTaskTimerAsynchronously(SkillsPro.get(), () -> {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                double p = getWrathProgress(player);
+                if (p >= 0.60) {
+                    Location loc = player.getLocation().add(0, 0.18, 0);
+                    magma.spawn(loc);
+                    if (p >= 0.90) ember.spawn(loc);
+                }
+            }
+        }, 20L, 4L);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
@@ -230,6 +247,9 @@ public class TitanPassive extends Ability {
                 .withColor(wrath >= 0.90 ? new Color(255, 75, 12) : new Color(235, 190, 80), 1.4f)
                 .withLocation(center.clone().add(0, 0.25, 0));
         Particles.circle(radius, 32, ring);
+        if (wrath >= 0.90) {
+            player.sendActionBar("§4§l👁 EYE OF SAURON SLAM §8— §c1.5× Shockwave + Wither II!");
+        }
         XSound.ITEM_MACE_SMASH_GROUND.record().withVolume(0.95f).withPitch(0.9f).soundPlayer().atLocation(center).play();
 
         for (Entity nearby : center.getWorld().getNearbyEntities(center, radius, 2.8, radius)) {

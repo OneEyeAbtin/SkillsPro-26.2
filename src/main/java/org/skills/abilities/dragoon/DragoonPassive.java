@@ -114,15 +114,15 @@ public class DragoonPassive extends Ability {
             }
         }, 30L, 30L);
 
-        ParticleDisplay trail = ParticleDisplay.of(XParticle.CRIT).withCount(2).offset(0.3, 0.2, 0.3).withExtra(0.02);
+        ParticleDisplay trail = ParticleDisplay.of(XParticle.ELECTRIC_SPARK).withCount(4).offset(0.45, 0.2, 0.45).withExtra(0.05);
         Bukkit.getScheduler().runTaskTimerAsynchronously(SkillsPro.get(), () -> {
             for (Player player : Bukkit.getOnlinePlayers()) {
-                if (getMomentumStacks(player) >= 4 && isSpear(player)) {
-                    Location loc = player.getLocation().add(0, 0.8, 0);
+                if (getMomentumStacks(player) >= 3 && isSpear(player)) {
+                    Location loc = player.getLocation().add(0, 0.25, 0);
                     trail.spawn(loc);
                 }
             }
-        }, 20L, 5L);
+        }, 20L, 4L);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
@@ -166,21 +166,25 @@ public class DragoonPassive extends Ability {
             double rawGain = getScaling(info, "gain");
             double gain = rawGain > 0 ? rawGain : 12.0;
             addMomentum(player, gain);
-            // Practical 5/5 Max Momentum bonus: level-scaled Golden Lightning Shock (4 -> 10 dmg) + +3 Energy refund!
+            // Practical 5/5 Max Momentum bonus: visible Golden Lightning Shock + thunder snap + ActionBar cue!
             if (getMomentumStacks(player) >= 5 && event.getEntity() instanceof org.bukkit.entity.LivingEntity) {
                 org.bukkit.entity.LivingEntity target = (org.bukkit.entity.LivingEntity) event.getEntity();
                 double lf = getLevelFactor(player);
                 double shockDmg = 4.0 + (6.0 * lf);
                 info.chargeEnergy(2.5 + (2.0 * lf));
                 Location tLoc = target.getLocation().add(0, 1.0, 0);
-                tLoc.getWorld().spawnParticle(org.bukkit.Particle.ELECTRIC_SPARK, tLoc, 14, 0.35, 0.4, 0.35, 0.08);
+                tLoc.getWorld().spawnParticle(org.bukkit.Particle.ELECTRIC_SPARK, tLoc, 22, 0.45, 0.55, 0.45, 0.12);
+                tLoc.getWorld().spawnParticle(org.bukkit.Particle.DUST, tLoc, 8, 0.35, 0.4, 0.35, 0,
+                        new org.bukkit.Particle.DustOptions(org.bukkit.Color.fromRGB(255, 210, 35), 1.4f));
+                com.cryptomorin.xseries.XSound.ENTITY_LIGHTNING_BOLT_IMPACT.record().withVolume(0.45f).withPitch(1.85f).soundPlayer().atLocation(tLoc).play();
+                player.sendActionBar("§6§l⚡ MAX MOMENTUM SHOCK §8— §e+" + String.format(java.util.Locale.US, "%.1f", shockDmg) + " Lightning & +Energy!");
                 event.setDamage(event.getDamage() + shockDmg);
                 if (info.getLevel() >= 50) {
-                    for (org.bukkit.entity.Entity near : tLoc.getWorld().getNearbyEntities(tLoc, 4.5, 2.5, 4.5)) {
+                    for (org.bukkit.entity.Entity near : tLoc.getWorld().getNearbyEntities(tLoc, 5.0, 2.5, 5.0)) {
                         if (near == target || near == player || !(near instanceof org.bukkit.entity.LivingEntity)) continue;
                         if (org.skills.utils.EntityUtil.filterEntity(player, near)) continue;
                         org.skills.managers.DamageManager.damage((org.bukkit.entity.LivingEntity) near, player, shockDmg * 0.75);
-                        near.getWorld().spawnParticle(org.bukkit.Particle.ELECTRIC_SPARK, near.getLocation().add(0, 1, 0), 10, 0.3, 0.3, 0.3, 0.06);
+                        near.getWorld().spawnParticle(org.bukkit.Particle.ELECTRIC_SPARK, near.getLocation().add(0, 1, 0), 14, 0.35, 0.4, 0.35, 0.08);
                         break;
                     }
                 }

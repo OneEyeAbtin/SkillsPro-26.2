@@ -15,8 +15,8 @@ abilities:
     required-level: 0
     max-level: 3
     cost: 250 * (lvl + 1)
-    gain: 5 + (lvl * 2)
-    loss: max(12 - (lvl * 2), 5)
+    gain: 8 + (lvl * 2)
+    loss: max(4 - lvl, 2)
   ebony-ivory:
     required-level: 1
     max-level: 5
