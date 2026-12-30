@@ -34,7 +34,7 @@ public class DragoonMultiThrust extends InstantActiveAbility {
         double rawDmg = context.getScaling("damage");
         final double dmgPerHit = (rawDmg > 0 ? rawDmg : 3.5) * DragoonPassive.getMomentumDamageMultiplier(player);
         double rawHits = context.getScaling("hits");
-        final int totalHits = (int) Math.max(4, Math.min(rawHits > 0 ? rawHits : 5, 8));
+        final int totalHits = (int) Math.max(4, Math.min(rawHits > 0 ? rawHits : 5, 11));
         double rawReach = context.getScaling("reach");
         final double reach = rawReach > 0 ? rawReach : 4.8;
 

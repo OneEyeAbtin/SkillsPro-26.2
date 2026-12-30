@@ -64,15 +64,21 @@ public class VergilPassive extends Ability {
         return bossBar == null ? -1 : getMotivationLevelFromProgress(bossBar.getProgress());
     }
 
+    private static double getLevelFactor(Player player) {
+        SkilledPlayer info = SkilledPlayer.getSkilledPlayer(player);
+        return info == null ? 0.0 : Math.min(100.0, Math.max(0.0, info.getLevel())) / 100.0;
+    }
+
     public static double getMotivationDamageMultiplier(Player player) {
         int lvl = getMotivationLevel(player);
+        double lf = getLevelFactor(player);
         switch (lvl) {
             case 3:
-                return 1.35; // MAX MOTIVATION!
+                return 1.25 + (0.20 * lf); // +25% (Lv.1) -> +45% (Lv.100)
             case 2:
-                return 1.22;
+                return 1.15 + (0.12 * lf); // +15% -> +27%
             case 1:
-                return 1.12;
+                return 1.08 + (0.07 * lf); // +8% -> +15%
             default:
                 return 1.0;
         }
@@ -255,9 +261,12 @@ public class VergilPassive extends Ability {
                     event.setDamage(event.getDamage() * mult);
                 }
 
-                // Lv.3 MAX MOTIVATION: 18% chance to trigger a crisp mini-Judgement Cut spatial slash!
+                // Lv.3 MAX MOTIVATION: level-scaled chance (15% -> 28%) to proc mini-Judgement Cut (5 -> 11 dmg)!
+                double lf = getLevelFactor(player);
+                double jcChance = 0.15 + (0.13 * lf);
+                final double jcDmg = 5.0 + (6.0 * lf);
                 if (getMotivationLevel(player) >= 3 && event.getEntity() instanceof LivingEntity
-                        && ThreadLocalRandom.current().nextDouble() < 0.18) {
+                        && ThreadLocalRandom.current().nextDouble() < jcChance) {
                     LivingEntity target = (LivingEntity) event.getEntity();
                     Location tLoc = target.getLocation().add(0, 1.1, 0);
                     for (int i = -4; i <= 4; i++) {
@@ -268,7 +277,7 @@ public class VergilPassive extends Ability {
                     Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> {
                         if (target.isValid() && !target.isDead()) {
                             target.setNoDamageTicks(0);
-                            DamageManager.damage(target, player, 6.0);
+                            DamageManager.damage(target, player, jcDmg);
                         }
                     }, 2L);
                 }

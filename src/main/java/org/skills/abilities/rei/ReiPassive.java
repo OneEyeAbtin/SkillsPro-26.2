@@ -46,11 +46,17 @@ public class ReiPassive extends Ability {
         return bar == null ? 0.0 : bar.getProgress();
     }
 
+    private static double getLevelFactor(Player player) {
+        SkilledPlayer info = SkilledPlayer.getSkilledPlayer(player);
+        return info == null ? 0.0 : Math.min(100.0, Math.max(0.0, info.getLevel())) / 100.0;
+    }
+
     public static double getSyncDamageMultiplier(Player player) {
         double p = getSyncProgress(player);
-        if (p >= 0.90) return 1.30; // 90-100% Berserk Sync
-        if (p >= 0.60) return 1.18;
-        if (p >= 0.30) return 1.08;
+        double lf = getLevelFactor(player);
+        if (p >= 0.90) return 1.20 + (0.20 * lf); // 90-100% Berserk Sync: +20% -> +40%
+        if (p >= 0.60) return 1.12 + (0.12 * lf); // +12% -> +24%
+        if (p >= 0.30) return 1.05 + (0.07 * lf); // +5%  -> +12%
         return 1.0;
     }
 
@@ -178,8 +184,8 @@ public class ReiPassive extends Ability {
                 double sync = getSyncProgress(player);
                 double mult = getSyncDamageMultiplier(player);
                 if (mult > 1.0) event.setDamage(event.getDamage() * mult);
-                // Practical >=90% Berserk Sync bonus: +4 bonus A.T. Field armor-piercing damage!
-                if (sync >= 0.90) event.setDamage(event.getDamage() + 4.0);
+                // Practical >=90% Berserk Sync bonus: level-scaled A.T. Field piercing damage (3 -> 9 dmg)!
+                if (sync >= 0.90) event.setDamage(event.getDamage() + 3.0 + (6.0 * getLevelFactor(player)));
                 if (LAST_HIT.getIfPresent(player.getUniqueId()) == null) {
                     double gain = getScaling(info, "gain");
                     if (gain <= 0) gain = 6.0;

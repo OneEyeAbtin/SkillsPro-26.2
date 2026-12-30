@@ -48,9 +48,15 @@ public class DragoonPassive extends Ability {
         return (int) Math.min(5, Math.floor(bar.getProgress() * 5.0 + 0.001));
     }
 
+    private static double getLevelFactor(Player player) {
+        SkilledPlayer info = SkilledPlayer.getSkilledPlayer(player);
+        return info == null ? 0.0 : Math.min(100.0, Math.max(0.0, info.getLevel())) / 100.0;
+    }
+
     public static double getMomentumDamageMultiplier(Player player) {
         int stacks = getMomentumStacks(player);
-        return 1.0 + (stacks * 0.05); // Up to +25% at 5 stacks!
+        double perStack = 0.04 + (0.04 * getLevelFactor(player)); // 5 stacks: +20% (Lv.1) -> +40% (Lv.100)
+        return 1.0 + (stacks * perStack);
     }
 
     public static void addMomentum(Player player, double percentDelta) {
@@ -160,13 +166,24 @@ public class DragoonPassive extends Ability {
             double rawGain = getScaling(info, "gain");
             double gain = rawGain > 0 ? rawGain : 12.0;
             addMomentum(player, gain);
-            // Practical 5/5 Max Momentum bonus: Golden Lightning Shock (+5 AoE dmg) + +3 Energy refund!
+            // Practical 5/5 Max Momentum bonus: level-scaled Golden Lightning Shock (4 -> 10 dmg) + +3 Energy refund!
             if (getMomentumStacks(player) >= 5 && event.getEntity() instanceof org.bukkit.entity.LivingEntity) {
                 org.bukkit.entity.LivingEntity target = (org.bukkit.entity.LivingEntity) event.getEntity();
-                info.chargeEnergy(3.0);
+                double lf = getLevelFactor(player);
+                double shockDmg = 4.0 + (6.0 * lf);
+                info.chargeEnergy(2.5 + (2.0 * lf));
                 Location tLoc = target.getLocation().add(0, 1.0, 0);
                 tLoc.getWorld().spawnParticle(org.bukkit.Particle.ELECTRIC_SPARK, tLoc, 14, 0.35, 0.4, 0.35, 0.08);
-                event.setDamage(event.getDamage() + 5.0);
+                event.setDamage(event.getDamage() + shockDmg);
+                if (info.getLevel() >= 50) {
+                    for (org.bukkit.entity.Entity near : tLoc.getWorld().getNearbyEntities(tLoc, 4.5, 2.5, 4.5)) {
+                        if (near == target || near == player || !(near instanceof org.bukkit.entity.LivingEntity)) continue;
+                        if (org.skills.utils.EntityUtil.filterEntity(player, near)) continue;
+                        org.skills.managers.DamageManager.damage((org.bukkit.entity.LivingEntity) near, player, shockDmg * 0.75);
+                        near.getWorld().spawnParticle(org.bukkit.Particle.ELECTRIC_SPARK, near.getLocation().add(0, 1, 0), 10, 0.3, 0.3, 0.3, 0.06);
+                        break;
+                    }
+                }
             }
             HIT_COOLDOWN.put(player.getUniqueId(), System.currentTimeMillis());
         }

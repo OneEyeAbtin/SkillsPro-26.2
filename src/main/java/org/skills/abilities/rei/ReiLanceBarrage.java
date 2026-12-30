@@ -34,7 +34,7 @@ public class ReiLanceBarrage extends InstantActiveAbility {
         Player player = context.getPlayer();
         double baseDmg = context.getScaling("damage");
         if (baseDmg <= 0) baseDmg = 3.2;
-        int lances = (int) Math.max(4, Math.min(context.getScaling("lances"), 8));
+        int lances = (int) Math.max(4, Math.min(context.getScaling("lances"), 11));
         double range = context.getScaling("range");
         if (range <= 0) range = 26.0;
 

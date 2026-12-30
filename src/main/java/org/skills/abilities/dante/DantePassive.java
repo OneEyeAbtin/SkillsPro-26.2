@@ -51,15 +51,21 @@ public class DantePassive extends Ability {
         return "&7&lD &8Dismal";
     }
 
+    private static double getLevelFactor(Player player) {
+        SkilledPlayer info = SkilledPlayer.getSkilledPlayer(player);
+        return info == null ? 0.0 : Math.min(100.0, Math.max(0.0, info.getLevel())) / 100.0;
+    }
+
     public static double getStyleDamageMultiplier(Player player) {
         BossBar bar = STYLE_BARS.get(player.getUniqueId());
         if (bar == null) return 1.0;
         double p = bar.getProgress();
-        if (p >= 0.92) return 1.35; // SSS
-        if (p >= 0.78) return 1.25; // SS
-        if (p >= 0.64) return 1.18; // S
-        if (p >= 0.48) return 1.12; // A
-        if (p >= 0.32) return 1.06; // B
+        double lf = getLevelFactor(player);
+        if (p >= 0.92) return 1.25 + (0.20 * lf); // SSS: +25% -> +45%
+        if (p >= 0.78) return 1.18 + (0.14 * lf); // SS:  +18% -> +32%
+        if (p >= 0.64) return 1.12 + (0.10 * lf); // S:   +12% -> +22%
+        if (p >= 0.48) return 1.08 + (0.06 * lf); // A:   +8%  -> +14%
+        if (p >= 0.32) return 1.04 + (0.04 * lf); // B:   +4%  -> +8%
         return 1.0;
     }
 
@@ -190,13 +196,30 @@ public class DantePassive extends Ability {
                     double gain = getScaling(info, "gain");
                     if (gain <= 0) gain = 6.0;
                     addStyle(player, gain);
-                    // Practical S / SS / SSS bonus: stylish strikes refund Energy so you can chain combos endlessly!
+                    // Practical S / SS / SSS bonus: level-scaled Energy refund + Lv.50+ SSS twin ricochet proc!
                     BossBar sBar = STYLE_BARS.get(player.getUniqueId());
                     if (sBar != null) {
                         double sp = sBar.getProgress();
-                        if (sp >= 0.92) info.chargeEnergy(5.0);
-                        else if (sp >= 0.78) info.chargeEnergy(3.5);
-                        else if (sp >= 0.64) info.chargeEnergy(2.0);
+                        double lf = getLevelFactor(player);
+                        if (sp >= 0.92) {
+                            info.chargeEnergy(4.0 + (3.0 * lf));
+                            if (info.getLevel() >= 50 && event.getEntity() instanceof org.bukkit.entity.LivingEntity
+                                    && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < 0.22) {
+                                org.bukkit.entity.LivingEntity target = (org.bukkit.entity.LivingEntity) event.getEntity();
+                                final double shotDmg = 4.0 + (4.0 * lf);
+                                Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> {
+                                    if (target.isValid() && !target.isDead()) {
+                                        target.setNoDamageTicks(0);
+                                        org.skills.managers.DamageManager.damage(target, player, shotDmg);
+                                        target.getWorld().spawnParticle(org.bukkit.Particle.FLAME, target.getLocation().add(0, 1.1, 0), 8, 0.25, 0.3, 0.25, 0.04);
+                                    }
+                                }, 2L);
+                            }
+                        } else if (sp >= 0.78) {
+                            info.chargeEnergy(2.5 + (2.0 * lf));
+                        } else if (sp >= 0.64) {
+                            info.chargeEnergy(1.5 + (1.5 * lf));
+                        }
                     }
                     LAST_ATTACK.put(player.getUniqueId(), System.currentTimeMillis());
                 }

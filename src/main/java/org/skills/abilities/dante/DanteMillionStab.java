@@ -35,7 +35,7 @@ public class DanteMillionStab extends InstantActiveAbility {
         Player player = context.getPlayer();
         double baseDmg = context.getScaling("damage");
         if (baseDmg <= 0) baseDmg = 3.0;
-        int hits = (int) Math.max(5, Math.min(context.getScaling("hits"), 10));
+        int hits = (int) Math.max(5, Math.min(context.getScaling("hits"), 11));
         double reach = context.getScaling("reach");
         if (reach <= 0) reach = 4.0;
 

@@ -28,10 +28,10 @@ abilities:
     required-level: 1
     max-level: 5
     cost: 220 * (lvl + 1)
-    damage: 4 + (lvl * 1.5) + (int * 0.25)
+    damage: 4 + (lvl * 1.5) + (int * 0.25) + (min(%skills_level%, 100) * 0.06)
     range: 25 + (lvl * 4)
     duration: 5 + lvl
-    blades: min(3 + lvl, 6)
+    blades: min(3 + lvl + (min(%skills_level%, 100) / 35), 9)
     activation:
       key: R
       energy: 2
@@ -53,10 +53,10 @@ abilities:
     required-level: 5
     max-level: 5
     cost: 320 * (lvl + 1)
-    damage: 3 + (lvl * 1.2) + (dex * 0.2)
+    damage: 3 + (lvl * 1.2) + (dex * 0.2) + (min(%skills_level%, 100) * 0.04)
     dash-power: 1.6 + (lvl * 0.15)
     range: 3.0 + (lvl * 0.3)
-    hits: 3 + lvl
+    hits: min(3 + lvl + (min(%skills_level%, 100) / 35), 10)
     activation:
       key: LLR
       energy: 5
@@ -66,7 +66,7 @@ abilities:
     required-level: 7
     max-level: 5
     cost: 320 * (lvl + 1)
-    damage: 4 + (lvl * 1.5) + (dex * 0.2)
+    damage: 4 + (lvl * 1.5) + (dex * 0.2) + (min(%skills_level%, 100) * 0.08)
     range: 2.5 + (lvl * 0.3)
     intensity: 1.0 + (lvl * 0.15)
     activation:
@@ -79,7 +79,7 @@ abilities:
     required-level: 10
     max-level: 5
     cost: 400 * (lvl + 1)
-    damage: 6 + (lvl * 2.0) + (int * 0.35)
+    damage: 6 + (lvl * 2.0) + (int * 0.35) + (min(%skills_level%, 100) * 0.10)
     range: 18 + (lvl * 3)
     radius: 3.5 + (lvl * 0.4)
     activation:
@@ -93,7 +93,7 @@ abilities:
     cost: 480 * (lvl + 1)
     distance: 14 + (lvl * 4)
     size: 1.5 + (lvl * 0.4)
-    damage: 6 + (lvl * 2.0) + (int * 0.35)
+    damage: 6 + (lvl * 2.0) + (int * 0.35) + (min(%skills_level%, 100) * 0.10)
     knockback: 0.9 + (lvl * 0.15)
     range: 1.8 + (lvl * 0.2)
     activation:
@@ -106,7 +106,7 @@ abilities:
     max-level: 5
     cost: 650 * (lvl + 1)
     duration: 10 + (lvl * 3)
-    damage: 5 + (lvl * 1.5) + (int * 0.25)
+    damage: 5 + (lvl * 1.5) + (int * 0.25) + (min(%skills_level%, 100) * 0.07)
     health: 30 + (lvl * 10)
     activation:
       key: FS
@@ -117,7 +117,7 @@ abilities:
     required-level: 30
     max-level: 3
     cost: 1500 * (lvl + 1)
-    damage: 18 + (lvl * 6) + (int * 0.6)
+    damage: 18 + (lvl * 6) + (int * 0.6) + (min(%skills_level%, 100) * 0.22)
     radius: 10 + (lvl * 2)
     activation:
       key: LLLR

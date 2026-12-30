@@ -69,11 +69,17 @@ public class TitanPassive extends Ability {
         return bar == null ? 0.0 : bar.getProgress();
     }
 
+    private static double getLevelFactor(Player player) {
+        SkilledPlayer info = SkilledPlayer.getSkilledPlayer(player);
+        return info == null ? 0.0 : Math.min(100.0, Math.max(0.0, info.getLevel())) / 100.0;
+    }
+
     public static double getWrathDamageMultiplier(Player player) {
         double p = getWrathProgress(player);
-        if (p >= 0.90) return 1.35; // Eye of Sauron
-        if (p >= 0.60) return 1.22; // Mordor's Fury
-        if (p >= 0.30) return 1.12; // Smoldering
+        double lf = getLevelFactor(player);
+        if (p >= 0.90) return 1.25 + (0.20 * lf); // Eye of Sauron: +25% -> +45%
+        if (p >= 0.60) return 1.15 + (0.12 * lf); // Mordor's Fury: +15% -> +27%
+        if (p >= 0.30) return 1.08 + (0.07 * lf); // Smoldering:    +8%  -> +15%
         return 1.0;
     }
 
@@ -260,7 +266,8 @@ public class TitanPassive extends Ability {
 
         if (event instanceof EntityDamageByEntityEvent && event.getFinalDamage() >= 1.0) {
             if (getWrathProgress(player) >= 0.30) {
-                event.setDamage(event.getDamage() * 0.85); // -15% damage taken at >=30% Wrath!
+                double red = 0.10 + (0.12 * getLevelFactor(player)); // -10% (Lv.1) -> -22% (Lv.100) damage taken!
+                event.setDamage(event.getDamage() * (1.0 - red));
             }
             addWrath(player, 7.0);
             double rawGain = getScaling(info, "energy-on-hit");

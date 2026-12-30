@@ -88,8 +88,10 @@ public class DragoonLightningLunge extends InstantActiveAbility {
             return true;
         }
 
-        if (ability.checkup(player) != null) {
+        if (info.setActiveReady(ability, true) && ability.checkup(player) != null) {
             ability.executeLunge(new AbilityContext(player, info, ability), spear);
+        } else {
+            info.deactivateReady();
         }
         return true;
     }
