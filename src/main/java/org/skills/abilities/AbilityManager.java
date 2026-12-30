@@ -117,6 +117,7 @@ public final class AbilityManager {
                 new VergilPhantomBlade(),
 
                 new DragoonPassive(),
+                new DragoonLightningLunge(),
                 new DragoonPiercingJavelin(),
                 new DragoonVaultingLeap(),
                 new DragoonSkewerRush(),

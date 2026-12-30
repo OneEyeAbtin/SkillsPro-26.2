@@ -105,6 +105,10 @@ public class AbilityListener implements Listener {
                                         long now = System.currentTimeMillis();
                                         Long prev = LAST_LEFT_CLICK.put(player.getUniqueId(), now);
                                         if (prev != null && (now - prev) < 55L) return;
+                                        if (player.isSneaking() && org.skills.abilities.dragoon.DragoonLightningLunge.tryShiftLeftClick(player, main)) {
+                                            ACTIVATIONS.invalidate(player.getUniqueId());
+                                            return;
+                                        }
                                         activate(player, KeyBinding.LEFT_CLICK, main);
                                     });
                                 }
@@ -415,6 +419,11 @@ public class AbilityListener implements Listener {
                 long now = System.currentTimeMillis();
                 Long prev = LAST_LEFT_CLICK.put(player.getUniqueId(), now);
                 if (prev != null && (now - prev) < 55L) return;
+                if (player.isSneaking() && type.name().endsWith("_SPEAR")
+                        && org.skills.abilities.dragoon.DragoonLightningLunge.tryShiftLeftClick(player, item)) {
+                    ACTIVATIONS.invalidate(player.getUniqueId());
+                    return;
+                }
             }
 
             KeyBinding activationAction = isLeftClick ? KeyBinding.LEFT_CLICK : KeyBinding.RIGHT_CLICK;

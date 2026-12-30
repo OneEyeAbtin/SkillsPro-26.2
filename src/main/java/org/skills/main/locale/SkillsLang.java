@@ -414,6 +414,7 @@ public enum SkillsLang {
     ABILITY_DOPPELGANGER_TITLE("&3Doppelganger", 1, 3),
 
     ABILITY_DRAGOON_PASSIVE_TITLE("&6Lancer's Momentum", 1, 3),
+    ABILITY_LIGHTNING_LUNGE_TITLE("&e&lLightning Lunge", 1, 3),
     ABILITY_PIERCING_JAVELIN_TITLE("&ePiercing Javelin", 1, 3),
     ABILITY_VAULTING_LEAP_TITLE("&eVaulting Leap", 1, 3),
     ABILITY_SKEWER_RUSH_TITLE("&6Skewer Rush", 1, 3),
@@ -523,7 +524,8 @@ public enum SkillsLang {
     ABILITY_TRICK_ACTION_DESCRIPTION("&3Blink instantly (&eQ&3) behind your aimed foe,\n&3dodge behind an attacker (Sneak+&eQ&3), or\n&3Trick Up while airborne.", 1, 3),
     ABILITY_DOPPELGANGER_DESCRIPTION("&3Manifest a spectral shadow clone (&eFS&3) that\n&3hunts your enemies for &e%duration%s&3, dealing\n&e%damage% &3damage per strike.", 1, 3),
 
-    ABILITY_DRAGOON_PASSIVE_DESCRIPTION("&3Spear strikes and sprinting build Momentum (0-5),\n&3granting Speed and up to +20% bonus Spear\n&3and ability damage at Max Momentum.", 1, 3),
+    ABILITY_DRAGOON_PASSIVE_DESCRIPTION("&3Spear strikes and sprinting build Momentum (0-5),\n&3granting Speed and up to +25% bonus Spear\n&3and ability damage + Lightning Shock at 5/5!", 1, 3),
+    ABILITY_LIGHTNING_LUNGE_DESCRIPTION("&3Shift + Left-Click (&eShift+L&3) with a Spear to\n&3propel forward in a golden Lightning Lunge,\n&3dealing &eboth full Spear dmg + %damage% &3lunge dmg!", 1, 3),
     ABILITY_PIERCING_JAVELIN_DESCRIPTION("&3Hurl a glowing spectral Spear (&eR&3) up to\n&e%range% &3blocks, piercing up to &e%pierce% &3foes\n&3for &e%damage% &3damage and Slowness.", 1, 3),
     ABILITY_VAULTING_LEAP_DESCRIPTION("&3Pole-vault forward into the air (&eQ&3) or\n&3back-flip to disengage (Sneak+&eQ&3) with\n&3fall damage immunity and bonus Momentum.", 1, 3),
     ABILITY_SKEWER_RUSH_DESCRIPTION("&3Charge forward (&eLR&3), skewering and dragging\n&3enemies in your path before blasting them\n&3for &e%damage% &3piercing damage.", 1, 3),

@@ -16,6 +16,17 @@ abilities:
     max-level: 3
     cost: 250 * (lvl + 1)
     gain: 10 + (lvl * 3)
+  lightning-lunge:
+    required-level: 1
+    max-level: 5
+    cost: 220 * (lvl + 1)
+    damage: 5.0 + (lvl * 1.6) + (dex * 0.24)
+    lunge-power: 1.42 + (lvl * 0.1)
+    activation:
+      key: SL
+      energy: 3
+      cooldown: max(3.6 - (lvl * 0.4), 1.6)
+      items: [ WOODEN_SPEAR, STONE_SPEAR, COPPER_SPEAR, IRON_SPEAR, GOLDEN_SPEAR, DIAMOND_SPEAR, NETHERITE_SPEAR ]
   piercing-javelin:
     required-level: 1
     max-level: 5
