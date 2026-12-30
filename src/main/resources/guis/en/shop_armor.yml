@@ -1,0 +1,488 @@
+title: "&8✦ &5&lElite 5 Endgame Vault &8(2/2) ✦"
+rows: 6
+sound: ITEM_ARMOR_EQUIP_NETHERITE
+
+# 5 Vertical Endgame Columns (posx 3..7):
+# Col 3: Vergil | Col 4: Dante | Col 5: Rei | Col 6: Ornstein | Col 7: Sauron
+# Row 1: Mythic Weapon (5,000 Souls) | Rows 2-5: 4-Piece Mythic Armor Set (1,500 Souls/pc)
+options:
+  # ==========================================================
+  # COLUMN 1 (posx: 3) — VERGIL (Dark Slayer)
+  # ==========================================================
+  sell-weapon-vergil:
+    name: "&b&l⚡ Yamato, Blade of Sparda"
+    material: NETHERITE_SWORD
+    skills-item: weapon-vergil
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&3Elite Class: &b&lVergil &8(Katana)"
+      - "&7Sharpness VI • Sweeping IV • Unbreakable"
+      - "&b+11.0 Dmg • Fast Swing • +12% Speed"
+      - "&e✦ -50% Skill Cooldowns &8(Vergil Only)"
+      - ""
+      - "&3Cost&8: &e5,000 Souls"
+    sound: ENTITY_PLAYER_LEVELUP
+    posx: 3
+    posy: 1
+
+  sell-armor-vergil-helmet:
+    name: "&b&l⚡ Dark Slayer Circlet"
+    material: DIAMOND_HELMET
+    skills-item: armor-vergil-helmet
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&3Elite Set: &bVergil &8(1/4)"
+      - "&7Protection V • Unbreakable • +2 Max HP"
+      - "&b✦ 4-Pc Bonus: &fTrue Motivation"
+      - "&7  Speed I + Free Phantom Blade every 4th hit"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_DIAMOND
+    posx: 3
+    posy: 2
+
+  sell-armor-vergil-chest:
+    name: "&b&l⚡ Dark Slayer Coat"
+    material: DIAMOND_CHESTPLATE
+    skills-item: armor-vergil-chest
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&3Elite Set: &bVergil &8(2/4)"
+      - "&7Protection V • Unbreakable • +4 Max HP"
+      - "&b✦ 4-Pc Bonus: &fTrue Motivation"
+      - "&7  Speed I + Free Phantom Blade every 4th hit"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_DIAMOND
+    posx: 3
+    posy: 3
+
+  sell-armor-vergil-legs:
+    name: "&b&l⚡ Dark Slayer Trousers"
+    material: DIAMOND_LEGGINGS
+    skills-item: armor-vergil-legs
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&3Elite Set: &bVergil &8(3/4)"
+      - "&7Protection V • Unbreakable • +2 Max HP"
+      - "&b✦ 4-Pc Bonus: &fTrue Motivation"
+      - "&7  Speed I + Free Phantom Blade every 4th hit"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_DIAMOND
+    posx: 3
+    posy: 4
+
+  sell-armor-vergil-boots:
+    name: "&b&l⚡ Dark Slayer Boots"
+    material: DIAMOND_BOOTS
+    skills-item: armor-vergil-boots
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&3Elite Set: &bVergil &8(4/4)"
+      - "&7Protection V • Feather Falling IV • +2 Max HP"
+      - "&b✦ 4-Pc Bonus: &fTrue Motivation"
+      - "&7  Speed I + Free Phantom Blade every 4th hit"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_DIAMOND
+    posx: 3
+    posy: 5
+
+  # ==========================================================
+  # COLUMN 2 (posx: 4) — DANTE (Devil Trigger)
+  # ==========================================================
+  sell-weapon-dante:
+    name: "&4&l🔥 Rebellion, Devil Sword Dante"
+    material: NETHERITE_SWORD
+    skills-item: weapon-dante
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&4Elite Class: &c&lDante &8(Sword)"
+      - "&7Sharpness VI • Fire III • Sweeping IV"
+      - "&c+11.5 Dmg • Fast Swing • +14% Speed • +4 HP"
+      - "&e✦ -50% Skill Cooldowns &8(Dante Only)"
+      - ""
+      - "&3Cost&8: &e5,000 Souls"
+    sound: ENTITY_BLAZE_SHOOT
+    posx: 4
+    posy: 1
+
+  sell-armor-dante-helmet:
+    name: "&4&l🔥 Devil Trigger Horns"
+    material: NETHERITE_HELMET
+    skills-item: armor-dante-helmet
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&4Elite Set: &cDante &8(1/4)"
+      - "&7Protection V • Fire Prot IV • +2 Max HP"
+      - "&c✦ 4-Pc Bonus: &fDevil Trigger"
+      - "&7  Demon Wings + Regen I + Sin Burst <30% HP"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_NETHERITE
+    posx: 4
+    posy: 2
+
+  sell-armor-dante-chest:
+    name: "&4&l🔥 Devil Trigger Regalia"
+    material: NETHERITE_CHESTPLATE
+    skills-item: armor-dante-chest
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&4Elite Set: &cDante &8(2/4)"
+      - "&7Protection V • Fire Prot IV • +4 Max HP"
+      - "&c✦ 4-Pc Bonus: &fDevil Trigger"
+      - "&7  Demon Wings + Regen I + Sin Burst <30% HP"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_NETHERITE
+    posx: 4
+    posy: 3
+
+  sell-armor-dante-legs:
+    name: "&4&l🔥 Devil Trigger Greaves"
+    material: NETHERITE_LEGGINGS
+    skills-item: armor-dante-legs
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&4Elite Set: &cDante &8(3/4)"
+      - "&7Protection V • Fire Prot IV • +2 Max HP"
+      - "&c✦ 4-Pc Bonus: &fDevil Trigger"
+      - "&7  Demon Wings + Regen I + Sin Burst <30% HP"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_NETHERITE
+    posx: 4
+    posy: 4
+
+  sell-armor-dante-boots:
+    name: "&4&l🔥 Devil Trigger Boots"
+    material: NETHERITE_BOOTS
+    skills-item: armor-dante-boots
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&4Elite Set: &cDante &8(4/4)"
+      - "&7Protection V • Feather Falling IV • +2 Max HP"
+      - "&c✦ 4-Pc Bonus: &fDevil Trigger"
+      - "&7  Demon Wings + Regen I + Sin Burst <30% HP"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_NETHERITE
+    posx: 4
+    posy: 5
+
+  # ==========================================================
+  # COLUMN 3 (posx: 5) — REI AYANAMI (Eva-00 Plugsuit)
+  # ==========================================================
+  sell-weapon-rei:
+    name: "&4&l🔱 Spear of Longinus"
+    material: TRIDENT
+    skills-item: weapon-rei
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&fElite Class: &b&lRei Ayanami &8(Trident)"
+      - "&7Impaling V • Loyalty III • Channeling"
+      - "&c+11.0 Dmg • +1.25 Reach • +12% Speed • +4 HP"
+      - "&e✦ -50% Skill Cooldowns &8(Rei Only)"
+      - ""
+      - "&3Cost&8: &e5,000 Souls"
+    sound: ITEM_TRIDENT_THUNDER
+    posx: 5
+    posy: 1
+
+  sell-armor-rei-helmet:
+    name: "&f&l🔱 Eva-00 Interface Headset"
+    material: IRON_HELMET
+    skills-item: armor-rei-helmet
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&fElite Set: &bRei Ayanami &8(1/4 • Iron Base)"
+      - "&7Protection V • Endgame Armor/Toughness • +2 HP"
+      - "&6✦ 4-Pc Bonus: &fA.T. Field Matrix"
+      - "&7  Octagonal A.T. Aura + Nullify 1 hit every 10s"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_IRON
+    posx: 5
+    posy: 2
+
+  sell-armor-rei-chest:
+    name: "&f&l🔱 Eva-00 Plugsuit Torso"
+    material: IRON_CHESTPLATE
+    skills-item: armor-rei-chest
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&fElite Set: &bRei Ayanami &8(2/4 • Iron Base)"
+      - "&7Protection V • Endgame Armor/Toughness • +4 HP"
+      - "&6✦ 4-Pc Bonus: &fA.T. Field Matrix"
+      - "&7  Octagonal A.T. Aura + Nullify 1 hit every 10s"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_IRON
+    posx: 5
+    posy: 3
+
+  sell-armor-rei-legs:
+    name: "&f&l🔱 Eva-00 Plugsuit Leggings"
+    material: IRON_LEGGINGS
+    skills-item: armor-rei-legs
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&fElite Set: &bRei Ayanami &8(3/4 • Iron Base)"
+      - "&7Protection V • Endgame Armor/Toughness • +2 HP"
+      - "&6✦ 4-Pc Bonus: &fA.T. Field Matrix"
+      - "&7  Octagonal A.T. Aura + Nullify 1 hit every 10s"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_IRON
+    posx: 5
+    posy: 4
+
+  sell-armor-rei-boots:
+    name: "&f&l🔱 Eva-00 Plugsuit Boots"
+    material: IRON_BOOTS
+    skills-item: armor-rei-boots
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&fElite Set: &bRei Ayanami &8(4/4 • Iron Base)"
+      - "&7Protection V • Depth Strider III • +2 HP"
+      - "&6✦ 4-Pc Bonus: &fA.T. Field Matrix"
+      - "&7  Octagonal A.T. Aura + Nullify 1 hit every 10s"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_IRON
+    posx: 5
+    posy: 5
+
+  # ==========================================================
+  # COLUMN 4 (posx: 6) — ORNSTEIN (Dragonslayer Lionplate)
+  # ==========================================================
+  sell-weapon-dragoon:
+    name: "&6&l⚡ Dragonslayer Spear"
+    material: NETHERITE_SPEAR
+    skills-item: weapon-dragoon
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&6Elite Class: &e&lOrnstein &8(Spear)"
+      - "&7Sharpness VI • Knockback II • Fire II • Unbreakable"
+      - "&6+11.0 Dmg • +1.5 Reach • Fast Jab • +15% Speed"
+      - "&e✦ -50% Skill Cooldowns &8(Ornstein Only)"
+      - ""
+      - "&3Cost&8: &e5,000 Souls"
+    sound: ENTITY_LIGHTNING_BOLT_THUNDER
+    posx: 6
+    posy: 1
+
+  sell-armor-ornstein-helmet:
+    name: "&6&l⚡ Dragonslayer Lion Helm"
+    material: GOLDEN_HELMET
+    skills-item: armor-ornstein-helmet
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&6Elite Set: &eOrnstein &8(1/4 • Gold Base)"
+      - "&7Protection V • Endgame Armor/Toughness • +2 HP"
+      - "&e✦ 4-Pc Bonus: &fDragonslayer's Grace"
+      - "&7  Lightning Aura + Bonus Shock + Cheat Death (60s)"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_GOLD
+    posx: 6
+    posy: 2
+
+  sell-armor-ornstein-chest:
+    name: "&6&l⚡ Dragonslayer Lionplate"
+    material: GOLDEN_CHESTPLATE
+    skills-item: armor-ornstein-chest
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&6Elite Set: &eOrnstein &8(2/4 • Gold Base)"
+      - "&7Protection V • Endgame Armor/Toughness • +4 HP"
+      - "&e✦ 4-Pc Bonus: &fDragonslayer's Grace"
+      - "&7  Lightning Aura + Bonus Shock + Cheat Death (60s)"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_GOLD
+    posx: 6
+    posy: 3
+
+  sell-armor-ornstein-legs:
+    name: "&6&l⚡ Dragonslayer Greaves"
+    material: GOLDEN_LEGGINGS
+    skills-item: armor-ornstein-legs
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&6Elite Set: &eOrnstein &8(3/4 • Gold Base)"
+      - "&7Protection V • Endgame Armor/Toughness • +2 HP"
+      - "&e✦ 4-Pc Bonus: &fDragonslayer's Grace"
+      - "&7  Lightning Aura + Bonus Shock + Cheat Death (60s)"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_GOLD
+    posx: 6
+    posy: 4
+
+  sell-armor-ornstein-boots:
+    name: "&6&l⚡ Dragonslayer Sabatons"
+    material: GOLDEN_BOOTS
+    skills-item: armor-ornstein-boots
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&6Elite Set: &eOrnstein &8(4/4 • Gold Base)"
+      - "&7Protection V • Feather Falling IV • +2 HP"
+      - "&e✦ 4-Pc Bonus: &fDragonslayer's Grace"
+      - "&7  Lightning Aura + Bonus Shock + Cheat Death (60s)"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_GOLD
+    posx: 6
+    posy: 5
+
+  # ==========================================================
+  # COLUMN 5 (posx: 7) — SAURON (Dark Lord's Plate)
+  # ==========================================================
+  sell-weapon-titan:
+    name: "&4&l💥 Grond, Black Mace of Mordor"
+    material: MACE
+    skills-item: weapon-titan
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&4Elite Class: &c&lSauron &8(Mace)"
+      - "&7Density V • Wind Burst III • Breach IV • Fire II"
+      - "&c+10.5 Dmg • +6 HP • +20 Safe Fall • +35% KB Res"
+      - "&e✦ -50% Skill Cooldowns &8(Sauron Only)"
+      - ""
+      - "&3Cost&8: &e5,000 Souls"
+    sound: ITEM_MACE_SMASH_GROUND_HEAVY
+    posx: 7
+    posy: 1
+
+  sell-armor-sauron-helmet:
+    name: "&4&l👁 Crown of the Dark Lord"
+    material: NETHERITE_HELMET
+    skills-item: armor-sauron-helmet
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&4Elite Set: &cSauron &8(1/4)"
+      - "&7Protection V • Fire Prot IV • +3 Max HP"
+      - "&c✦ 4-Pc Bonus: &fOne Ring Dominion"
+      - "&7  100% Fall Immunity + Shadow-Flame Mace Slams"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_NETHERITE
+    posx: 7
+    posy: 2
+
+  sell-armor-sauron-chest:
+    name: "&4&l👁 Mordor Dark Plate"
+    material: NETHERITE_CHESTPLATE
+    skills-item: armor-sauron-chest
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&4Elite Set: &cSauron &8(2/4)"
+      - "&7Protection V • Fire Prot IV • +5 Max HP"
+      - "&c✦ 4-Pc Bonus: &fOne Ring Dominion"
+      - "&7  100% Fall Immunity + Shadow-Flame Mace Slams"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_NETHERITE
+    posx: 7
+    posy: 3
+
+  sell-armor-sauron-legs:
+    name: "&4&l👁 Mordor Dark Greaves"
+    material: NETHERITE_LEGGINGS
+    skills-item: armor-sauron-legs
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&4Elite Set: &cSauron &8(3/4)"
+      - "&7Protection V • Fire Prot IV • +3 Max HP"
+      - "&c✦ 4-Pc Bonus: &fOne Ring Dominion"
+      - "&7  100% Fall Immunity + Shadow-Flame Mace Slams"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_NETHERITE
+    posx: 7
+    posy: 4
+
+  sell-armor-sauron-boots:
+    name: "&4&l👁 Mordor Iron Sabatons"
+    material: NETHERITE_BOOTS
+    skills-item: armor-sauron-boots
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&4Elite Set: &cSauron &8(4/4)"
+      - "&7Protection V • Feather Falling IV • +3 Max HP"
+      - "&c✦ 4-Pc Bonus: &fOne Ring Dominion"
+      - "&7  100% Fall Immunity + Shadow-Flame Mace Slams"
+      - ""
+      - "&3Cost&8: &e1,500 Souls"
+    sound: ITEM_ARMOR_EQUIP_NETHERITE
+    posx: 7
+    posy: 5
+
+  # ==========================================================
+  # ROW 6 — Navigation & Vault Info
+  # ==========================================================
+  page-weapons:
+    name: "&b&l« Standard Armory &8| &7Page 1"
+    material: ARROW
+    glow: true
+    lore:
+      - "&7Return to Standard Class Weapons"
+      - "&7& Magic Consumables."
+      - ""
+      - "&e← Click to return to Page 1"
+    posx: 2
+    posy: 6
+
+  vault-info:
+    name: "&5&l✦ Elite 5 Endgame Vault ✦"
+    material: NETHER_STAR
+    glow: true
+    lore:
+      - "&8&m────────────────────────────"
+      - "&7Your Class: &d%skills_skill_displayname%"
+      - "&7Your Souls: &b%skills_short_soul%"
+      - ""
+      - "&dRow 1: &fElite Mythic Weapons &8(5,000 Souls)"
+      - "&dRows 2–5: &f4-Piece Mythic Armor Sets &8(1,500/pc)"
+      - "&e✦ Equip all 4 pieces for Set Bonus + Aura!"
+      - "&8&m────────────────────────────"
+    posx: 5
+    posy: 6
+
+  # Full 54/54 Symmetrical Frame
+  purple-glass:
+    name: ''
+    material: PURPLE_STAINED_GLASS_PANE
+    slots: [ 0, 8, 9, 17, 18, 26, 27, 35, 36, 44, 45, 53 ]
+  black-glass:
+    name: ''
+    material: BLACK_STAINED_GLASS_PANE
+    slots: [ 1, 7, 10, 16, 19, 25, 28, 34, 37, 43, 47, 48, 50, 51, 52 ]

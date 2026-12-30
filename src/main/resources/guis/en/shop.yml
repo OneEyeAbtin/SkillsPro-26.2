@@ -1,46 +1,240 @@
-title: "&8-=( &9&lMagic Shop &8)=-"
-rows: 3
-sound: BLOCK_CHEST_LOCKED
+title: "&8✦ &b&lStandard Armory &8(1/2) ✦"
+rows: 6
+sound: BLOCK_ENCHANTMENT_TABLE_USE
 
-# The skills-item option refers to the items specified in config.yml -> skills-items
-# For adding new items here to the options, note that the option name must start with "sell-" prefix.
 options:
+  # Row 1 — Top Info Crystal (5, 1)
+  shop-info:
+    name: "&b&l✦ Standard Class Armory ✦"
+    material: NETHER_STAR
+    glow: true
+    lore:
+      - "&8&m────────────────────────────"
+      - "&7Your Class: &d%skills_skill_displayname%"
+      - "&7Your Souls: &b%skills_short_soul%"
+      - ""
+      - "&e✦ Class Passive: &a-50% Skill Cooldowns"
+      - "&7  when holding YOUR class weapon!"
+      - "&b✦ All Mythic Gear is &fUndroppable"
+      - "&d✦ Page 2: &5Elite 5 Weapons & Armor Sets"
+      - "&8&m────────────────────────────"
+    posx: 5
+    posy: 1
+
+  # Row 2 — Magic Consumables (3,2 · 5,2 · 7,2)
+  sell-booster:
+    name: "&2Energy Booster &8(&9+5 / 1m&8)"
+    material: POTION
+    skills-item: energy-booster
+    lore:
+      - "&7Boosts energy regeneration for 60s."
+      - "&3Cost&8: &e25 Souls"
+    sound: ENTITY_EXPERIENCE_ORB_PICKUP
+    color: 255, 60, 60
+    flags: [ HIDE_POTION_EFFECTS ]
+    posx: 3
+    posy: 2
+
   sell-xp:
-    name: "&2Skills XP&8: &910"
+    name: "&2Skills XP Bottle &8(&9+10 XP&8)"
     material: EXPERIENCE_BOTTLE
     skills-item: xp
-    lore: "&3Cost&8: &e5"
-    cost: 5
+    lore:
+      - "&7Throw to gain instant Class XP."
+      - "&3Cost&8: &e15 Souls"
     sound: ENTITY_EXPERIENCE_ORB_PICKUP
     posx: 5
     posy: 2
-  sell-booster:
-    name: "&2Energy Booster&8: &95 &7- &9One minute"
-    material: POTION
-    lore: "&3Cost&8: &e10"
-    skills-item: energy-booster
-    sound: ENTITY_EXPERIENCE_ORB_PICKUP
-    # RGB Potion Color
-    color: 255, 0, 0
-    flags: [ HIDE_POTION_EFFECTS ]
-    posx: 2
-    posy: 2
+
   sell-energy:
-    name: "&2Energy Potion&8: &950"
+    name: "&2Energy Potion &8(&9+50 Energy&8)"
     material: POTION
     skills-item: energy-potion
-    lore: "&3Cost&8: &e10"
+    lore:
+      - "&7Drink to instantly refill 50 Energy."
+      - "&3Cost&8: &e25 Souls"
     sound: ENTITY_EXPERIENCE_ORB_PICKUP
-    # RGB Potion Color
-    color: 0, 255, 0
+    color: 0, 255, 120
     flags: [ HIDE_POTION_EFFECTS ]
-    posx: 8
+    posx: 7
     posy: 2
-  orange-glass:
+
+  # Row 3 — Classic Combat & Arcane (3,3 · 4,3 · 5,3 · 6,3 · 7,3)
+  sell-weapon-swordsman:
+    name: "&e&l⚔ Excalibur, Sovereign Edge"
+    material: NETHERITE_SWORD
+    skills-item: weapon-swordsman
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&6Class: &e&lSwordsman &8(Sword)"
+      - "&7Sharpness VI • Fire II • Sweeping IV • Unbreakable"
+      - "&e+11.0 Dmg • +4 Armor • +4 Max HP"
+      - "&e✦ -50% Skill Cooldowns &8(Swordsman Only)"
+      - ""
+      - "&3Cost&8: &e1,000 Souls"
+    sound: ENTITY_PLAYER_LEVELUP
+    posx: 3
+    posy: 3
+
+  sell-weapon-juggernaut:
+    name: "&7&l🛡 Aegis Breaker Greataxe"
+    material: NETHERITE_AXE
+    skills-item: weapon-juggernaut
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&8Class: &7&lJuggernaut &8(Axe)"
+      - "&7Sharpness VI • Knockback II • Unbreakable"
+      - "&7+13.0 Dmg • +8 HP • +6 Armor • +50% KB Res"
+      - "&e✦ -50% Skill Cooldowns &8(Juggernaut Only)"
+      - ""
+      - "&3Cost&8: &e1,000 Souls"
+    sound: ENTITY_PLAYER_LEVELUP
+    posx: 4
+    posy: 3
+
+  sell-weapon-arbalist:
+    name: "&a&l🏹 Starfall Repeating Crossbow"
+    material: CROSSBOW
+    skills-item: weapon-arbalist
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&2Class: &a&lArbalist &8(Crossbow)"
+      - "&7Quick Charge III • Multishot • Piercing IV"
+      - "&a+18% Speed • +4 Max HP • Unbreakable"
+      - "&e✦ -50% Skill Cooldowns &8(Arbalist Only)"
+      - ""
+      - "&3Cost&8: &e1,000 Souls"
+    sound: ENTITY_PLAYER_LEVELUP
+    posx: 5
+    posy: 3
+
+  sell-weapon-mage:
+    name: "&9&l✦ Staff of the Astral Spire"
+    material: NETHERITE_HOE
+    skills-item: weapon-mage
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&1Class: &9&lMage &8(Magic Staff)"
+      - "&7Sharpness V • Knockback II • Unbreakable"
+      - "&9+9.0 Dmg • +2.0 Reach • +12% Speed • +4 HP"
+      - "&e✦ -50% Skill Cooldowns &8(Mage Only)"
+      - ""
+      - "&3Cost&8: &e1,000 Souls"
+    sound: ENTITY_PLAYER_LEVELUP
+    posx: 6
+    posy: 3
+
+  sell-weapon-firemage:
+    name: "&c&l🔥 Solar Flare Scepter"
+    material: NETHERITE_HOE
+    skills-item: weapon-firemage
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&4Class: &c&lFiremage &8(Pyro Staff)"
+      - "&7Fire Aspect III • Sharpness V • Knockback II"
+      - "&c+9.5 Dmg • +15% Speed • +4 Armor • Unbreakable"
+      - "&e✦ -50% Skill Cooldowns &8(Firemage Only)"
+      - ""
+      - "&3Cost&8: &e1,000 Souls"
+    sound: ENTITY_PLAYER_LEVELUP
+    posx: 7
+    posy: 3
+
+  # Row 4 — Holy, Blood & Void (2,4 · 4,4 · 6,4 · 8,4)
+  sell-weapon-priest:
+    name: "&f&l✨ Seraphim Golden Crosier"
+    material: GOLDEN_HOE
+    skills-item: weapon-priest
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&eClass: &f&lPriest &8(Holy Staff)"
+      - "&7Smite VI • Knockback II • Unbreakable Gold"
+      - "&f+8.5 Dmg • +10 Max HP • +4 Armor"
+      - "&e✦ -50% Skill Cooldowns &8(Priest Only)"
+      - ""
+      - "&3Cost&8: &e1,000 Souls"
+    sound: ENTITY_PLAYER_LEVELUP
+    posx: 2
+    posy: 4
+
+  sell-weapon-vampire:
+    name: "&4&l🩸 Crimson Fang Blade"
+    material: NETHERITE_SWORD
+    skills-item: weapon-vampire
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&4Class: &c&lVampire &8(Blade)"
+      - "&7Sharpness VI • Looting III • Sweeping III"
+      - "&c+11.0 Dmg • Rapid Swing • +18% Speed • +4 HP"
+      - "&e✦ -50% Skill Cooldowns &8(Vampire Only)"
+      - ""
+      - "&3Cost&8: &e1,000 Souls"
+    sound: ENTITY_PLAYER_LEVELUP
+    posx: 4
+    posy: 4
+
+  sell-weapon-devourer:
+    name: "&5&l👁 Void Maw Cleaver"
+    material: NETHERITE_AXE
+    skills-item: weapon-devourer
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&5Class: &d&lDevourer &8(Cleaver)"
+      - "&7Sharpness VI • Fire II • Looting III"
+      - "&5+12.5 Dmg • +6 Max HP • +3 Toughness"
+      - "&e✦ -50% Skill Cooldowns &8(Devourer Only)"
+      - ""
+      - "&3Cost&8: &e1,000 Souls"
+    sound: ENTITY_PLAYER_LEVELUP
+    posx: 6
+    posy: 4
+
+  sell-weapon-eidolon:
+    name: "&3&l🌗 Twinlight Astral Blade"
+    material: NETHERITE_SWORD
+    skills-item: weapon-eidolon
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&3Class: &b&lEidolon &8(Blade)"
+      - "&7Sharpness VI • Knockback II • Sweeping IV"
+      - "&3+11.0 Dmg • +1.0 Reach • +12% Speed • +4 HP"
+      - "&e✦ -50% Skill Cooldowns &8(Eidolon Only)"
+      - ""
+      - "&3Cost&8: &e1,000 Souls"
+    sound: ENTITY_PLAYER_LEVELUP
+    posx: 8
+    posy: 4
+
+  # Row 6 — Next Page Button (8, 6 -> slot 52)
+  page-armor:
+    name: "&5&l✦ Elite 5 Endgame Vault &8» &dPage 2"
+    material: NETHERITE_CHESTPLATE
+    glow: true
+    flags: [ HIDE_ATTRIBUTES ]
+    lore:
+      - "&7Vergil • Dante • Rei • Ornstein • Sauron"
+      - "&dEndgame Weapons &8(5,000 Souls)"
+      - "&dFull Mythic Armor Sets &8(1,500 Souls/pc)"
+      - ""
+      - "&eClick to open Elite Endgame Vault →"
+    posx: 8
+    posy: 6
+
+  # Full 54/54 Symmetrical Frame
+  cyan-glass:
     name: ''
-    material: ORANGE_STAINED_GLASS_PANE
-    slots: [ 1, 4, 7, 19, 22, 25 ]
+    material: CYAN_STAINED_GLASS_PANE
+    slots: [ 0, 8, 9, 17, 18, 26, 27, 35, 36, 44, 45, 53 ]
   black-glass:
     name: ''
     material: BLACK_STAINED_GLASS_PANE
-    slots: [ 0, 2, 3, 5, 6, 8, 9, 17, 18, 20, 21, 23, 24, 26 ]
+    slots: [ 1, 2, 3, 5, 6, 7, 10, 12, 14, 16, 19, 25, 29, 31, 33, 37, 38, 39, 40, 41, 42, 43, 46, 47, 48, 49, 50, 51 ]

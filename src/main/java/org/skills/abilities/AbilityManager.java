@@ -10,6 +10,7 @@ import org.skills.abilities.firemage.*;
 import org.skills.abilities.juggernaut.*;
 import org.skills.abilities.mage.*;
 import org.skills.abilities.priest.*;
+import org.skills.abilities.rei.*;
 import org.skills.abilities.swordsman.*;
 import org.skills.abilities.titan.*;
 import org.skills.abilities.vampire.*;
@@ -142,7 +143,17 @@ public final class AbilityManager {
                 new DanteRoyalGuard(),
                 new DanteMillionStab(),
                 new DanteSwordFormation(),
-                new DanteSinDevilTrigger()
+                new DanteSinDevilTrigger(),
+
+                new ReiPassive(),
+                new ReiLonginusThrow(),
+                new ReiATFieldStep(),
+                new ReiSpiralPierce(),
+                new ReiATFieldPulse(),
+                new ReiATFieldBarrier(),
+                new ReiLanceBarrage(),
+                new ReiUnitZeroResonance(),
+                new ReiThirdImpact()
         };
 
         Arrays.stream(abilities)

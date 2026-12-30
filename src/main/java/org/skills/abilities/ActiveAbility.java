@@ -66,7 +66,16 @@ public abstract class ActiveAbility extends Ability {
     public boolean isWeaponAllowed(SkilledPlayer info, ItemStack item) {
         List<String> list = getOptions(info).getStringList("activation.items");
         if (list.isEmpty()) return true;
-        return XTag.anyMatch(XMaterial.matchXMaterial(item), XTag.stringMatcher(list, null));
+        if (item == null || item.getType().isAir()) return false;
+        String matName = item.getType().name();
+        for (String allowed : list) {
+            if (allowed != null && allowed.equalsIgnoreCase(matName)) return true;
+        }
+        try {
+            return XTag.anyMatch(XMaterial.matchXMaterial(item), XTag.stringMatcher(list, null));
+        } catch (IllegalArgumentException ex) {
+            return false;
+        }
     }
 
     public double getCooldown(SkilledPlayer info) {

@@ -234,7 +234,7 @@ options:
     posx: 8
     posy: 4
   vergil:
-    name: "&b&lVergil"
+    name: "&b&lVergil &8[&bELITE&8]"
     material: DIAMOND_SWORD
     lore: |-
       &3The Alpha and the Omega.
@@ -254,56 +254,10 @@ options:
       &3Cost&8: &e%cost%
     sound: ENTITY_PLAYER_ATTACK_SWEEP
     flags: [ HIDE_ATTRIBUTES ]
-    posx: 2
-    posy: 2
-  dragoon:
-    name: "&6&lDragoon"
-    material: DIAMOND_SPEAR
-    lore: |-
-      &3Agile Spear-wielding sky lancers.
-      &3Masters of reach, piercing javelins,
-      &3vaulting mobility, and aerial dives.
-
-      &e&lStrength
-      &2Superior melee reach, rapid multi-thrusts,
-      &2and devastating Dragonfall dive-bombs.
-
-      &e&lWeakness
-      &cLighter armor; relies on keeping
-      &cMomentum stacks and spacing alive.
-
-      &3Required Level&8: &e%required-level%
-      &3Level&8: &e%level%
-      &3Cost&8: &e%cost%
-    sound: ITEM_TRIDENT_THROW
-    flags: [ HIDE_ATTRIBUTES ]
-    posx: 6
-    posy: 2
-  titan:
-    name: "&c&lTitan"
-    material: MACE
-    lore: |-
-      &3Earth-shattering Mace colossus.
-      &3Harnesses Wind Bursts, gravity pulls,
-      &3and sky-high heavy Mace smashes.
-
-      &e&lStrength
-      &2Massive AoE burst, armor-shattering blows,
-      &2and unstoppable aerial shockwaves.
-
-      &e&lWeakness
-      &cSlower wind-ups; rewards timing your
-      &claunches and grouping enemies first.
-
-      &3Required Level&8: &e%required-level%
-      &3Level&8: &e%level%
-      &3Cost&8: &e%cost%
-    sound: ITEM_MACE_SMASH_GROUND_HEAVY
-    flags: [ HIDE_ATTRIBUTES ]
-    posx: 8
+    posx: 3
     posy: 2
   dante:
-    name: "&4&lDante"
+    name: "&4&lDante &8[&cELITE&8]"
     material: NETHERITE_SWORD
     lore: |-
       &cThe Legendary Devil Hunter.
@@ -325,10 +279,79 @@ options:
     flags: [ HIDE_ATTRIBUTES ]
     posx: 4
     posy: 2
+  rei:
+    name: "&f&lRei Ayanami &8[&fELITE&8]"
+    material: TRIDENT
+    lore: |-
+      &bFirst Child & Pilot of Eva Unit-00.
+      &bWielder of the crimson &4Spear of Longinus
+      &band impenetrable octagonal &6A.T. Fields&b.
+
+      &e&lStrength
+      &2Piercing Longinus throws, projectile-wiping A.T. Fields,
+      &2Sync Ratio scaling (+30% dmg), & Third Impact ultimate.
+
+      &e&lWeakness
+      &cRequires Trident mastery and managing Sync Ratio
+      &cto keep your passive A.T. Field barrier active.
+
+      &3Required Level&8: &e%required-level%
+      &3Level&8: &e%level%
+      &3Cost&8: &e%cost%
+    sound: ITEM_TRIDENT_THUNDER
+    flags: [ HIDE_ATTRIBUTES ]
+    posx: 5
+    posy: 2
+  dragoon:
+    name: "&6&lOrnstein &8[&eELITE&8]"
+    material: GOLDEN_SPEAR
+    lore: |-
+      &6Dragonslayer Captain of Anor Londo.
+      &6Master of golden lightning spears,
+      &6supersonic charges, and Dragonfall dives.
+
+      &e&lStrength
+      &2Superior Spear reach, rapid Multi-Thrusts,
+      &2and devastating lightning dive-bombs.
+
+      &e&lWeakness
+      &cEndgame Elite Class — requires high Souls
+      &cand disciplined Momentum management.
+
+      &3Required Level&8: &e%required-level%
+      &3Level&8: &e%level%
+      &3Cost&8: &e%cost% Souls
+    sound: ENTITY_LIGHTNING_BOLT_THUNDER
+    flags: [ HIDE_ATTRIBUTES ]
+    posx: 6
+    posy: 2
+  titan:
+    name: "&4&lSauron &8[&cELITE&8]"
+    material: MACE
+    lore: |-
+      &cDark Lord of Mordor, Wielder of Grond.
+      &cCommands volcanic Wind Bursts, gravity pulls,
+      &cand apocalyptic aerial Mace smashes.
+
+      &e&lStrength
+      &2Cataclysmic AoE burst, armor-shattering blows,
+      &2and unstoppable Elytra Mace shockwaves.
+
+      &e&lWeakness
+      &cEndgame Elite Class — requires high Souls
+      &cand careful timing of aerial combos.
+
+      &3Required Level&8: &e%required-level%
+      &3Level&8: &e%level%
+      &3Cost&8: &e%cost% Souls
+    sound: ITEM_MACE_SMASH_GROUND_HEAVY
+    flags: [ HIDE_ATTRIBUTES ]
+    posx: 7
+    posy: 2
   black-glass:
     name: ''
     material: BLACK_STAINED_GLASS_PANE
-    slots: [ 0, 2, 6, 8, 11, 13, 15, 18, 26, 29, 31, 33, 36, 44, 46, 52 ]
+    slots: [ 0, 2, 6, 8, 10, 16, 18, 26, 29, 31, 33, 36, 44, 46, 52 ]
   red-glass:
     name: ''
     material: RED_STAINED_GLASS_PANE

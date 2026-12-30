@@ -4,7 +4,7 @@ commands-to-perform-upon-change: [ ]
 max-health: min(20 + (lvl / 2), 60)
 max-level: 100
 required-level: 0
-cost: 0
+cost: 3000
 energy: concentration
 max-energy: lvl + 25
 energy-regen: "%skills_max_energy% / 40"
@@ -21,13 +21,13 @@ abilities:
   vergil-passive:
     required-level: 0
     max-level: 3
-    cost: 100 * (lvl + 1)
+    cost: 250 * (lvl + 1)
     gain: 4 + (lvl * 2)
     loss: max(6 - lvl, 2)
   phantom-blade:
     required-level: 1
     max-level: 5
-    cost: 80 * (lvl + 1)
+    cost: 220 * (lvl + 1)
     damage: 4 + (lvl * 1.5) + (int * 0.25)
     range: 25 + (lvl * 4)
     duration: 5 + lvl
@@ -40,7 +40,7 @@ abilities:
   trick-action:
     required-level: 3
     max-level: 5
-    cost: 100 * (lvl + 1)
+    cost: 250 * (lvl + 1)
     range: 16 + (lvl * 4)
     distance: 10 + (lvl * 2)
     up-height: 5 + lvl
@@ -48,11 +48,11 @@ abilities:
       key: Q
       energy: 2
       cooldown: max(4 - (lvl * 0.4), 1)
-      items: [ ]
+      items: [ WOODEN_SWORD, STONE_SWORD, IRON_SWORD, GOLDEN_SWORD, DIAMOND_SWORD, NETHERITE_SWORD ]
   rapid-slash:
     required-level: 5
     max-level: 5
-    cost: 120 * (lvl + 1)
+    cost: 320 * (lvl + 1)
     damage: 3 + (lvl * 1.2) + (dex * 0.2)
     dash-power: 1.6 + (lvl * 0.15)
     range: 3.0 + (lvl * 0.3)
@@ -65,7 +65,7 @@ abilities:
   vertical-slash:
     required-level: 7
     max-level: 5
-    cost: 120 * (lvl + 1)
+    cost: 320 * (lvl + 1)
     damage: 4 + (lvl * 1.5) + (dex * 0.2)
     range: 2.5 + (lvl * 0.3)
     intensity: 1.0 + (lvl * 0.15)
@@ -78,7 +78,7 @@ abilities:
   judgement-cut:
     required-level: 10
     max-level: 5
-    cost: 150 * (lvl + 1)
+    cost: 400 * (lvl + 1)
     damage: 6 + (lvl * 2.0) + (int * 0.35)
     range: 18 + (lvl * 3)
     radius: 3.5 + (lvl * 0.4)
@@ -90,7 +90,7 @@ abilities:
   mirage-edge-slash:
     required-level: 15
     max-level: 5
-    cost: 180 * (lvl + 1)
+    cost: 480 * (lvl + 1)
     distance: 14 + (lvl * 4)
     size: 1.5 + (lvl * 0.4)
     damage: 6 + (lvl * 2.0) + (int * 0.35)
@@ -104,7 +104,7 @@ abilities:
   doppelganger:
     required-level: 20
     max-level: 5
-    cost: 250 * (lvl + 1)
+    cost: 650 * (lvl + 1)
     duration: 10 + (lvl * 3)
     damage: 5 + (lvl * 1.5) + (int * 0.25)
     health: 30 + (lvl * 10)
@@ -116,7 +116,7 @@ abilities:
   judgement-cut-end:
     required-level: 30
     max-level: 3
-    cost: 500 * (lvl + 1)
+    cost: 1500 * (lvl + 1)
     damage: 18 + (lvl * 6) + (int * 0.6)
     radius: 10 + (lvl * 2)
     activation:

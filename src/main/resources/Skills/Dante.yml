@@ -4,7 +4,7 @@ commands-to-perform-upon-change: [ ]
 max-health: min(22 + (lvl / 2), 64)
 max-level: 100
 required-level: 0
-cost: 0
+cost: 3000
 energy: mana
 max-energy: lvl + 25
 energy-regen: 1 + 0.06 * lvl
@@ -14,13 +14,13 @@ abilities:
   dante-passive:
     required-level: 0
     max-level: 3
-    cost: 100 * (lvl + 1)
+    cost: 250 * (lvl + 1)
     gain: 5 + (lvl * 2)
     loss: max(12 - (lvl * 2), 5)
   ebony-ivory:
     required-level: 1
     max-level: 5
-    cost: 80 * (lvl + 1)
+    cost: 220 * (lvl + 1)
     damage: 2.5 + (lvl * 0.8) + (dex * 0.14)
     range: 24 + (lvl * 4)
     shots: min(3 + lvl, 6)
@@ -32,18 +32,18 @@ abilities:
   trickster-dash:
     required-level: 3
     max-level: 5
-    cost: 100 * (lvl + 1)
+    cost: 250 * (lvl + 1)
     power: 1.45 + (lvl * 0.12)
     height: 0.7 + (lvl * 0.06)
     activation:
       key: Q
       energy: 2
       cooldown: max(4.0 - (lvl * 0.45), 1.5)
-      items: [ ]
+      items: [ WOODEN_SWORD, STONE_SWORD, IRON_SWORD, GOLDEN_SWORD, DIAMOND_SWORD, NETHERITE_SWORD ]
   stinger:
     required-level: 5
     max-level: 5
-    cost: 120 * (lvl + 1)
+    cost: 320 * (lvl + 1)
     damage: 6.5 + (lvl * 1.8) + (str * 0.28)
     dash-power: 1.7 + (lvl * 0.12)
     range: 2.4 + (lvl * 0.25)
@@ -55,7 +55,7 @@ abilities:
   drive:
     required-level: 8
     max-level: 5
-    cost: 140 * (lvl + 1)
+    cost: 380 * (lvl + 1)
     damage: 5.5 + (lvl * 1.6) + (str * 0.24)
     distance: 16 + (lvl * 3)
     waves: min(2 + (lvl / 3), 3)
@@ -67,7 +67,7 @@ abilities:
   royal-guard:
     required-level: 11
     max-level: 5
-    cost: 160 * (lvl + 1)
+    cost: 440 * (lvl + 1)
     duration: 1.6 + (lvl * 0.25)
     reduction: min(75 + (lvl * 4), 95)
     damage: 8 + (lvl * 2.5) + (str * 0.35)
@@ -79,7 +79,7 @@ abilities:
   million-stab:
     required-level: 15
     max-level: 5
-    cost: 190 * (lvl + 1)
+    cost: 520 * (lvl + 1)
     damage: 2.4 + (lvl * 0.75) + (dex * 0.15)
     hits: min(5 + lvl, 9)
     reach: 3.8 + (lvl * 0.3)
@@ -91,7 +91,7 @@ abilities:
   sword-formation:
     required-level: 20
     max-level: 5
-    cost: 240 * (lvl + 1)
+    cost: 650 * (lvl + 1)
     duration: 10 + (lvl * 2.5)
     damage: 4.5 + (lvl * 1.4) + (str * 0.22)
     range: 10 + (lvl * 1.5)
@@ -103,7 +103,7 @@ abilities:
   sin-devil-trigger:
     required-level: 30
     max-level: 3
-    cost: 500 * (lvl + 1)
+    cost: 1500 * (lvl + 1)
     damage: 20 + (lvl * 6) + (str * 0.55) + (dex * 0.3)
     radius: 10 + (lvl * 2)
     activation:

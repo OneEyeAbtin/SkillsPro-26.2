@@ -3,8 +3,11 @@ package org.skills.managers;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
+import org.bukkit.Registry;
 import org.bukkit.World;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -50,6 +53,10 @@ public final class MythicWeaponAuraManager {
                     weaponId = resolveWeapon(player.getInventory().getItemInOffHand());
                 }
                 if (weaponId != null) {
+                    if ("WEAPON_DRAGOON".equals(weaponId)) {
+                        stripLunge(player.getInventory().getItemInMainHand());
+                        stripLunge(player.getInventory().getItemInOffHand());
+                    }
                     spawnAura(player, weaponId);
                 }
             }
@@ -89,8 +96,9 @@ public final class MythicWeaponAuraManager {
         String name = meta.getDisplayName();
         if (name.contains("Yamato")) return "WEAPON_VERGIL";
         if (name.contains("Rebellion")) return "WEAPON_DANTE";
-        if (name.contains("Gungnir")) return "WEAPON_DRAGOON";
-        if (name.contains("Mjolnir")) return "WEAPON_TITAN";
+        if (name.contains("Longinus")) return "WEAPON_REI";
+        if (name.contains("Gungnir") || name.contains("Dragonslayer")) return "WEAPON_DRAGOON";
+        if (name.contains("Mjolnir") || name.contains("Grond")) return "WEAPON_TITAN";
         if (name.contains("Excalibur")) return "WEAPON_SWORDSMAN";
         if (name.contains("Aegis Breaker")) return "WEAPON_JUGGERNAUT";
         if (name.contains("Starfall")) return "WEAPON_ARBALIST";
@@ -154,6 +162,23 @@ public final class MythicWeaponAuraManager {
                 break;
             }
 
+            case "WEAPON_REI": {
+                // Golden-orange octagonal A.T. Field floor vertices + crimson Longinus twin-helix behind back
+                int offset = tickStep % 2;
+                for (int i = 0; i < 4; i++) {
+                    double ang = a * 0.35 + ((i * 2 + offset) * Math.PI * 2.0 / 8.0);
+                    spawnDust(w, x + Math.cos(ang) * 0.95, y + 0.08, z + Math.sin(ang) * 0.95, 255, 165, 30, 0.9f);
+                }
+                double bx = x - fwdX * 0.52;
+                double bz = z - fwdZ * 0.52;
+                double h = ((tickStep % 10) / 10.0) * 1.15;
+                double swirl = Math.sin(a * 1.6) * 0.32;
+                spawnDust(w, bx + rightX * swirl, y + 0.45 + h, bz + rightZ * swirl, 225, 18, 38, 1.0f);
+                spawnDust(w, bx - rightX * swirl, y + 0.45 + h, bz - rightZ * swirl, 145, 8, 22, 0.95f);
+                w.spawnParticle(Particle.END_ROD, bx, y + 1.55, bz, 1, 0.06, 0.06, 0.06, 0.003);
+                break;
+            }
+
             case "WEAPON_DRAGOON": {
                 // Double-helix golden lightning coil from boots to waist
                 double h = ((tickStep % 10) / 10.0) * 0.95;
@@ -165,15 +190,14 @@ public final class MythicWeaponAuraManager {
             }
 
             case "WEAPON_TITAN": {
-                // Boot-level cyan Wind Charge cyclone + pulsing violet-magenta tectonic floor ring!
+                // Sauron's Grond: Volcanic Mordor obsidian-fire cyclone + expanding magma-shadow floor ring
                 double windR = 0.72;
-                w.spawnParticle(Particle.CLOUD, x + Math.cos(a * 1.8) * windR, y + 0.12, z + Math.sin(a * 1.8) * windR, 1, 0.03, 0.01, 0.03, 0.012);
-                spawnDust(w, x - Math.cos(a * 1.8) * windR, y + 0.12, z - Math.sin(a * 1.8) * windR, 0, 229, 255, 0.9f);
-                // Expanding tectonic pulse at feet (4-point shockwave ring)
+                w.spawnParticle(Particle.SMOKE, x + Math.cos(a * 1.8) * windR, y + 0.14, z + Math.sin(a * 1.8) * windR, 1, 0.03, 0.01, 0.03, 0.01);
+                spawnDust(w, x - Math.cos(a * 1.8) * windR, y + 0.12, z - Math.sin(a * 1.8) * windR, 255, 85, 10, 0.95f);
                 double pulseR = 0.45 + ((tickStep % 8) / 8.0) * 1.05;
                 for (int i = 0; i < 4; i++) {
                     double ang = a * 0.5 + (i * Math.PI * 0.5);
-                    spawnDust(w, x + Math.cos(ang) * pulseR, y + 0.06, z + Math.sin(ang) * pulseR, 185, 55, 255, 0.9f);
+                    spawnDust(w, x + Math.cos(ang) * pulseR, y + 0.06, z + Math.sin(ang) * pulseR, 195, 25, 15, 0.95f);
                 }
                 break;
             }
@@ -279,5 +303,16 @@ public final class MythicWeaponAuraManager {
 
     private static void spawnDust(World world, double x, double y, double z, int r, int g, int b, float size) {
         world.spawnParticle(Particle.DUST, x, y, z, 1, 0.02, 0.02, 0.02, 0, new Particle.DustOptions(Color.fromRGB(r, g, b), size));
+    }
+
+    private static void stripLunge(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) return;
+        Enchantment lunge = Registry.ENCHANTMENT.get(NamespacedKey.minecraft("lunge"));
+        if (lunge == null) return;
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null && meta.hasEnchant(lunge)) {
+            meta.removeEnchant(lunge);
+            item.setItemMeta(meta);
+        }
     }
 }

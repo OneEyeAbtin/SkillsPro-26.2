@@ -1,0 +1,111 @@
+name: "Rei"
+commands-to-perform-upon-select: [ ]
+commands-to-perform-upon-change: [ ]
+max-health: min(22 + (lvl / 2), 62)
+max-level: 100
+required-level: 0
+cost: 3000
+energy: mana
+max-energy: lvl + 25
+energy-regen: 1 + 0.06 * lvl
+stats: [ INT, DEX ]
+
+abilities:
+  rei-passive:
+    required-level: 0
+    max-level: 3
+    cost: 250 * (lvl + 1)
+    gain: 5 + (lvl * 2)
+    at-reduction: min(12 + (lvl * 5), 28)
+  longinus-throw:
+    required-level: 1
+    max-level: 5
+    cost: 220 * (lvl + 1)
+    damage: 5.5 + (lvl * 1.4) + (int * 0.24)
+    range: 22 + (lvl * 4)
+    pierce: min(2 + lvl, 7)
+    activation:
+      key: R
+      energy: 3
+      cooldown: max(3.5 - (lvl * 0.35), 1.4)
+      items: [ TRIDENT ]
+  at-field-step:
+    required-level: 3
+    max-level: 5
+    cost: 250 * (lvl + 1)
+    distance: 6.5 + (lvl * 1.2)
+    up-height: 0.95 + (lvl * 0.08)
+    activation:
+      key: Q
+      energy: 2
+      cooldown: max(4.5 - (lvl * 0.45), 1.8)
+      items: [ TRIDENT ]
+  spiral-pierce:
+    required-level: 5
+    max-level: 5
+    cost: 320 * (lvl + 1)
+    damage: 7.0 + (lvl * 1.8) + (dex * 0.28)
+    dash-power: 1.65 + (lvl * 0.12)
+    range: 2.5 + (lvl * 0.25)
+    activation:
+      key: LR
+      energy: 5
+      cooldown: max(6.5 - (lvl * 0.5), 2.8)
+      items: [ TRIDENT ]
+  at-field-pulse:
+    required-level: 8
+    max-level: 5
+    cost: 380 * (lvl + 1)
+    damage: 6.0 + (lvl * 1.5) + (int * 0.22)
+    radius: 5.0 + (lvl * 0.7)
+    activation:
+      key: FL
+      energy: 5
+      cooldown: max(7.0 - (lvl * 0.5), 3.0)
+      items: [ TRIDENT ]
+  at-field-barrier:
+    required-level: 11
+    max-level: 5
+    cost: 440 * (lvl + 1)
+    duration: 3.0 + (lvl * 0.5)
+    reflect-damage: 5.0 + (lvl * 1.5) + (int * 0.2)
+    activation:
+      key: FR
+      energy: 6
+      cooldown: max(9.5 - (lvl * 0.7), 4.5)
+      items: [ TRIDENT ]
+  lance-barrage:
+    required-level: 15
+    max-level: 5
+    cost: 520 * (lvl + 1)
+    damage: 3.2 + (lvl * 0.9) + (int * 0.18)
+    lances: min(4 + lvl, 8)
+    range: 20 + (lvl * 3)
+    activation:
+      key: LLR
+      energy: 7
+      cooldown: max(8.0 - (lvl * 0.55), 3.5)
+      items: [ TRIDENT ]
+  unit-zero-resonance:
+    required-level: 20
+    max-level: 5
+    cost: 650 * (lvl + 1)
+    duration: 10 + (lvl * 2.5)
+    damage: 4.5 + (lvl * 1.3) + (int * 0.24)
+    range: 11 + (lvl * 1.5)
+    activation:
+      key: FS
+      energy: 9
+      cooldown: max(22 - (lvl * 2), 10)
+      items: [ TRIDENT ]
+  third-impact:
+    required-level: 30
+    max-level: 3
+    cost: 1500 * (lvl + 1)
+    damage: 22 + (lvl * 6.5) + (int * 0.55) + (dex * 0.3)
+    radius: 10 + (lvl * 2)
+    activation:
+      key: LLLR
+      energy: 18
+      cooldown: max(45 - (lvl * 5), 25)
+      items: [ TRIDENT ]

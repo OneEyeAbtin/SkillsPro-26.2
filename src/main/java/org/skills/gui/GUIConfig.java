@@ -29,6 +29,7 @@ public class GUIConfig {
         registerGUI("party");
         registerGUI("parties");
         registerGUI("shop");
+        registerGUI("shop_armor");
         registerGUI("stats");
         registerGUI("stats-reset-confirmation");
         registerGUI("abilities");

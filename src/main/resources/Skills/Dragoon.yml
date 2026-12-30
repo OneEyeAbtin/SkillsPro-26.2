@@ -1,10 +1,10 @@
-name: "Dragoon"
+name: "Ornstein"
 commands-to-perform-upon-select: [ ]
 commands-to-perform-upon-change: [ ]
-max-health: min(20 + (lvl / 2), 56)
+max-health: min(22 + (lvl / 2), 62)
 max-level: 100
 required-level: 0
-cost: 0
+cost: 3000
 energy: mana
 max-energy: lvl + 25
 energy-regen: 1 + 0.06 * lvl
@@ -14,12 +14,12 @@ abilities:
   dragoon-passive:
     required-level: 0
     max-level: 3
-    cost: 100 * (lvl + 1)
+    cost: 250 * (lvl + 1)
     gain: 10 + (lvl * 3)
   piercing-javelin:
     required-level: 1
     max-level: 5
-    cost: 80 * (lvl + 1)
+    cost: 220 * (lvl + 1)
     damage: 5 + (lvl * 1.6) + (dex * 0.22)
     range: 22 + (lvl * 4)
     pierce: min(2 + lvl, 6)
@@ -31,7 +31,7 @@ abilities:
   vaulting-leap:
     required-level: 3
     max-level: 5
-    cost: 100 * (lvl + 1)
+    cost: 250 * (lvl + 1)
     power: 1.2 + (lvl * 0.12)
     height: 0.85 + (lvl * 0.08)
     activation:
@@ -42,7 +42,7 @@ abilities:
   skewer-rush:
     required-level: 5
     max-level: 5
-    cost: 120 * (lvl + 1)
+    cost: 320 * (lvl + 1)
     damage: 6 + (lvl * 1.8) + (str * 0.22)
     dash-power: 1.55 + (lvl * 0.12)
     range: 2.4 + (lvl * 0.2)
@@ -54,7 +54,7 @@ abilities:
   whirlwind-sweep:
     required-level: 8
     max-level: 5
-    cost: 140 * (lvl + 1)
+    cost: 380 * (lvl + 1)
     damage: 5 + (lvl * 1.5) + (dex * 0.2)
     bleed-damage: 1.0 + (lvl * 0.4)
     radius: 3.8 + (lvl * 0.4)
@@ -66,7 +66,7 @@ abilities:
   phalanx-guard:
     required-level: 12
     max-level: 5
-    cost: 160 * (lvl + 1)
+    cost: 440 * (lvl + 1)
     reduction: min(55 + (lvl * 6), 85)
     damage: 5 + (lvl * 1.8) + (str * 0.2)
     activation:
@@ -78,7 +78,7 @@ abilities:
   multi-thrust:
     required-level: 16
     max-level: 5
-    cost: 200 * (lvl + 1)
+    cost: 550 * (lvl + 1)
     damage: 2.5 + (lvl * 0.8) + (dex * 0.14)
     hits: min(4 + lvl, 8)
     reach: 4.2 + (lvl * 0.35)
@@ -90,7 +90,7 @@ abilities:
   dragonfall:
     required-level: 25
     max-level: 3
-    cost: 450 * (lvl + 1)
+    cost: 1500 * (lvl + 1)
     damage: 16 + (lvl * 5) + (str * 0.45) + (dex * 0.3)
     radius: 8 + (lvl * 1.5)
     activation:
