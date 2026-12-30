@@ -13,23 +13,31 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
 import org.bukkit.boss.BossBar;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.entity.Tameable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Vector;
+import org.skills.abilities.Ability;
 import org.skills.main.SkillsPro;
 import org.skills.main.locale.MessageHandler;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
@@ -37,16 +45,11 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 5-Tier Ready-to-Play One Eye RPG Dungeon Arena Manager + Live BossBars + Mini-Bosses + /overworld!
- * - /dungeons -> List all 5 dungeons, mini-bosses, bosses, & Soul rewards
- * - /crypt    -> Tier 1: Crypt of Fallen Souls  (Mini: Death Knight [25] | Boss: Lich King [100])
- * - /citadel  -> Tier 2: Mordor Demon Citadel   (Mini: Nazgul Captain [40] | Boss: Balrog [150])
- * - /sanctum  -> Tier 3: Anor Londo Sanctum     (Mini: Silver Knight [55] | Boss: Seraph [250])
- * - /abyss    -> Tier 4: Abyssal Void Rift      (Mini: Void Stalker [75] | Boss: Void Leviathan [325])
- * - /inferno  -> Tier 5: Crimson Demon Throne   (Mini: Shadow Fiend [90] | Boss: Emperor Mundus [400])
- * - /overworld (/ow /leave) -> Instant safe return to Overworld spawn!
+ * 5-Tier Ready-to-Play One Eye RPG Dungeon Arena Manager + Live BossBars + Mini-Bosses
+ * + /overworld Return Command + Live Combat Dummy True DMG & DPS Meter!
  */
 public final class DungeonManager implements Listener {
     public static final String DUNGEON_WORLD = "oneeye_dungeons";
@@ -105,8 +108,9 @@ public final class DungeonManager implements Listener {
         final Tier tier;
         final Set<UUID> players = new HashSet<>();
         int wave = 0; // 1 = vanguard, 2 = mini-boss + guards, 3 = final boss
-        int remainingMobs = 0;
+        boolean waveTransitioning = false;
         boolean finishing = false;
+        long waveSpawnedAt = 0L;
         BossBar bossBar = null;
         String currentBossLabel = null;
 
@@ -123,38 +127,93 @@ public final class DungeonManager implements Listener {
         }
     }
 
+    // Combat Dummy Rolling DPS Tracker (5-second window per player)
+    private static final class HitRecord {
+        final long time;
+        final double dmg;
+        HitRecord(long time, double dmg) { this.time = time; this.dmg = dmg; }
+    }
+
     private final Map<Tier, ActiveRun> activeRuns = new HashMap<>();
     private final Map<UUID, Tier> playerRun = new HashMap<>();
     private final Set<Tier> builtArenas = new HashSet<>();
+    private final Map<UUID, Deque<HitRecord>> dummyHits = new ConcurrentHashMap<>();
+    private final Map<UUID, Double> dummyMaxHit = new ConcurrentHashMap<>();
     private World dungeonWorld = null;
 
     public DungeonManager() {
         Bukkit.getScheduler().runTaskLater(SkillsPro.get(), this::ensureDungeonWorld, 40L);
-        // Live BossBar HP tracker every 5 ticks for every active Mini-Boss & Final Boss!
-        Bukkit.getScheduler().runTaskTimer(SkillsPro.get(), this::tickBossBars, 40L, 5L);
+        // Live BossBar HP tracker + automatic wave-completion watchdog every 5 ticks!
+        Bukkit.getScheduler().runTaskTimer(SkillsPro.get(), this::tickRuns, 40L, 5L);
     }
 
-    private void tickBossBars() {
+    /**
+     * Strictly checks if an entity is a real enemy mob (never ArmorStands, Holograms, skill entities, or pets!).
+     */
+    private static boolean isDungeonEnemy(Entity e) {
+        if (!(e instanceof LivingEntity)) return false;
+        if (e instanceof Player) return false;
+        if (e instanceof ArmorStand) return false;
+        if (e.isDead() || !e.isValid()) return false;
+        if (Ability.isSkillEntity(e)) return false;
+        if (e instanceof Tameable && ((Tameable) e).isTamed()) return false;
+        String typeName = e.getType().name();
+        if (typeName.contains("DISPLAY") || typeName.contains("MANNEQUIN") || typeName.contains("MARKER")) return false;
+        return true;
+    }
+
+    private int countAliveEnemies(Tier tier) {
+        World w = dungeonWorld;
+        if (w == null) return 0;
+        Location center = new Location(w, tier.cx, tier.cy, tier.cz);
+        int alive = 0;
+        for (Entity e : w.getNearbyEntities(center, 28, 30, 28)) {
+            if (isDungeonEnemy(e)) alive++;
+        }
+        return alive;
+    }
+
+    private void tickRuns() {
         World w = dungeonWorld;
         if (w == null || activeRuns.isEmpty()) return;
 
-        for (ActiveRun run : activeRuns.values()) {
-            if (run.wave < 2 || run.finishing || run.players.isEmpty()) {
+        long now = System.currentTimeMillis();
+        for (ActiveRun run : new HashSet<>(activeRuns.values())) {
+            if (run.players.isEmpty()) {
+                run.clearBossBar();
+                activeRuns.remove(run.tier);
+                clearArenaMobs(run.tier);
+                continue;
+            }
+            if (run.finishing) {
                 run.clearBossBar();
                 continue;
             }
 
-            // Locate highest max-HP living monster in this arena (the Mini-Boss or Final Boss!)
+            // 1. Watchdog: auto-advance wave if all enemies are dead (prevents any phase stall!)
+            if (run.wave >= 1 && !run.waveTransitioning && (now - run.waveSpawnedAt) > 2500L) {
+                int alive = countAliveEnemies(run.tier);
+                if (alive == 0) {
+                    advanceWave(run);
+                    continue;
+                }
+            }
+
+            // 2. Live BossBar HP tracking for Wave 2 Mini-Boss & Wave 3 Final Boss
+            if (run.wave < 2 || run.waveTransitioning) {
+                run.clearBossBar();
+                continue;
+            }
+
             Location center = new Location(w, run.tier.cx, run.tier.cy, run.tier.cz);
             LivingEntity boss = null;
             double bestMaxHp = 0;
-            for (Entity e : w.getNearbyEntities(center, 26, 18, 26)) {
-                if (!(e instanceof LivingEntity) || e instanceof Player) continue;
+            for (Entity e : w.getNearbyEntities(center, 28, 30, 28)) {
+                if (!isDungeonEnemy(e)) continue;
                 LivingEntity le = (LivingEntity) e;
-                if (le.isDead()) continue;
                 AttributeInstance attr = le.getAttribute(Attribute.MAX_HEALTH);
                 double maxHp = attr != null ? attr.getValue() : 20.0;
-                if (maxHp >= 200.0 && maxHp > bestMaxHp) {
+                if (maxHp >= 300.0 && maxHp > bestMaxHp) {
                     bestMaxHp = maxHp;
                     boss = le;
                 }
@@ -184,6 +243,107 @@ public final class DungeonManager implements Listener {
                 }
             }
         }
+    }
+
+    private void advanceWave(ActiveRun run) {
+        if (run.waveTransitioning || run.finishing) return;
+        run.waveTransitioning = true;
+        run.clearBossBar();
+
+        if (run.wave == 1) {
+            broadcastToRun(run, "&a✦ Wave 1 cleared! &6Mini-Boss spawns in 4 seconds...");
+            Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> spawnWave(run, 2), 80L);
+        } else if (run.wave == 2) {
+            broadcastToRun(run, "&a✦ Mini-Boss defeated! &4Final Boss awakens in 4 seconds...");
+            Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> spawnWave(run, 3), 80L);
+        } else if (run.wave == 3) {
+            run.finishing = true;
+            broadcastToRun(run, "&6&l✦ DUNGEON CLEARED! &aRun &e/" + run.tier.id + " &ato run again, or &e/overworld &ato return!");
+            for (UUID uid : run.players) {
+                Player p = Bukkit.getPlayer(uid);
+                if (p != null && p.isOnline()) {
+                    p.sendTitle(MessageHandler.colorize("&6&l✦ VICTORY ✦"), MessageHandler.colorize("&aDungeon Cleared! Returning in 15s..."), 10, 60, 15);
+                    XSound.UI_TOAST_CHALLENGE_COMPLETE.record().withVolume(0.9f).withPitch(1.0f).soundPlayer().forPlayers(p).play();
+                }
+            }
+            final Tier doneTier = run.tier;
+            new BukkitRunnable() {
+                @Override
+                public void run() {
+                    ActiveRun cur = activeRuns.get(doneTier);
+                    if (cur != run) return;
+                    for (UUID uid : new HashSet<>(run.players)) {
+                        Player p = Bukkit.getPlayer(uid);
+                        if (p != null && p.isOnline() && DUNGEON_WORLD.equals(p.getWorld().getName())) {
+                            teleportToOverworld(p);
+                        }
+                    }
+                    run.clearBossBar();
+                    activeRuns.remove(doneTier);
+                }
+            }.runTaskLater(SkillsPro.get(), 300L);
+        }
+    }
+
+    /**
+     * Live True Damage & Rolling 5s DPS Meter for the Unkillable Combat Dummy!
+     */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onDummyHit(EntityDamageByEntityEvent event) {
+        if (!(event.getEntity() instanceof LivingEntity)) return;
+        LivingEntity victim = (LivingEntity) event.getEntity();
+        String customName = victim.getCustomName();
+        if (customName == null || !customName.contains("Combat Dummy")) return;
+
+        // Resolve attacking player (melee or projectile)
+        Player attacker = null;
+        if (event.getDamager() instanceof Player) {
+            attacker = (Player) event.getDamager();
+        } else if (event.getDamager() instanceof Projectile) {
+            Object shooter = ((Projectile) event.getDamager()).getShooter();
+            if (shooter instanceof Player) attacker = (Player) shooter;
+        }
+
+        // Capture RAW TRUE DAMAGE before any armor/resistance mitigation!
+        double trueDmg = event.getDamage();
+
+        // Keep dummy 100% unkillable & immovable
+        AttributeInstance maxAttr = victim.getAttribute(Attribute.MAX_HEALTH);
+        double maxHp = maxAttr != null ? maxAttr.getValue() : 1000000.0;
+        if (victim.getHealth() - event.getFinalDamage() <= 10.0) {
+            victim.setHealth(maxHp);
+        }
+        Bukkit.getScheduler().runTask(SkillsPro.get(), () -> {
+            if (victim.isValid() && !victim.isDead()) {
+                victim.setHealth(maxHp);
+                victim.setVelocity(new Vector(0, 0, 0));
+            }
+        });
+
+        if (attacker == null) return;
+
+        long now = System.currentTimeMillis();
+        Deque<HitRecord> queue = dummyHits.computeIfAbsent(attacker.getUniqueId(), k -> new ArrayDeque<>());
+        queue.addLast(new HitRecord(now, trueDmg));
+        while (!queue.isEmpty() && (now - queue.peekFirst().time) > 5000L) {
+            queue.pollFirst();
+        }
+
+        double total5s = 0.0;
+        for (HitRecord hr : queue) total5s += hr.dmg;
+        long spanMs = queue.size() <= 1 ? 1000L : Math.max(1000L, now - queue.peekFirst().time);
+        double dps = total5s / (spanMs / 1000.0);
+
+        double maxHit = dummyMaxHit.merge(attacker.getUniqueId(), trueDmg, Math::max);
+
+        String lastStr = String.format(Locale.US, "%.1f", trueDmg);
+        String dpsStr = String.format(Locale.US, "%.1f", dps);
+        String maxStr = String.format(Locale.US, "%.1f", maxHit);
+
+        attacker.sendActionBar(MessageHandler.colorize(
+                "&e&l⚔ TRUE DMG: &c&l" + lastStr + " &8| &6DPS: &e" + dpsStr + "/s &8| &dMax: &f" + maxStr));
+        victim.setCustomName(MessageHandler.colorize(
+                "&e&l⚔ Combat Dummy &8[&cLast: " + lastStr + " &8| &6DPS: " + dpsStr + "/s&8]"));
     }
 
     private World ensureDungeonWorld() {
@@ -216,7 +376,22 @@ public final class DungeonManager implements Listener {
         if (w == null) return;
         builtArenas.add(tier);
 
-        if (w.getBlockAt(tier.cx, tier.cy - 1, tier.cz).getType() != Material.AIR) return;
+        int r = 19;
+        int wallH = 12;
+        int cx = tier.cx, cy = tier.cy, cz = tier.cz;
+
+        // Always ensure invisible BARRIER ceiling exists so flying Blazes can NEVER escape the arena!
+        if (w.getBlockAt(cx, cy + wallH + 1, cz).getType() != Material.BARRIER) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (dx * dx + dz * dz <= (r + 1) * (r + 1)) {
+                        w.getBlockAt(cx + dx, cy + wallH + 1, cz + dz).setType(Material.BARRIER, false);
+                    }
+                }
+            }
+        }
+
+        if (w.getBlockAt(cx, cy - 1, cz).getType() != Material.AIR) return;
 
         Material floorMain, floorAccent, wallMain, wallAccent, lightBlock, pillarBlock;
         switch (tier) {
@@ -261,10 +436,6 @@ public final class DungeonManager implements Listener {
                 pillarBlock = Material.CRIMSON_HYPHAE;
                 break;
         }
-
-        int r = 19;
-        int wallH = 10;
-        int cx = tier.cx, cy = tier.cy, cz = tier.cz;
 
         for (int dx = -r; dx <= r; dx++) {
             for (int dz = -r; dz <= r; dz++) {
@@ -415,6 +586,7 @@ public final class DungeonManager implements Listener {
 
         if (startNew) {
             final ActiveRun startedRun = run;
+            startedRun.waveTransitioning = true;
             Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> spawnWave(startedRun, 1), 60L);
         }
     }
@@ -429,13 +601,14 @@ public final class DungeonManager implements Listener {
         if (w == null) return;
 
         run.wave = waveNum;
+        run.waveTransitioning = false;
+        run.waveSpawnedAt = System.currentTimeMillis();
         run.clearBossBar();
         Random rnd = new Random();
         int cx = run.tier.cx, cy = run.tier.cy, cz = run.tier.cz;
 
         if (waveNum == 1) {
             int count = 6;
-            run.remainingMobs = count;
             broadcastToRun(run, "&e&l⚔ WAVE 1/3 — VANGUARD &8— &fDefeat all &c" + count + " &felite enemies!");
             for (int i = 0; i < count; i++) {
                 double ang = (i * Math.PI * 2.0) / count;
@@ -445,9 +618,7 @@ public final class DungeonManager implements Listener {
                 spawnMythicMob(mob, DUNGEON_WORLD, sx, cy + 1, sz);
             }
         } else if (waveNum == 2) {
-            // Wave 2: MINI-BOSS + 4 Elite Guards!
             int guards = 4;
-            run.remainingMobs = guards + 1;
             run.currentBossLabel = run.tier.miniBossTitle;
             broadcastToRun(run, "&6&l☠ WAVE 2/3 — MINI-BOSS &8— " + run.tier.miniBossTitle + " &f+ " + guards + " Guards!");
             for (UUID uid : run.players) {
@@ -466,8 +637,6 @@ public final class DungeonManager implements Listener {
                 spawnMythicMob(mob, DUNGEON_WORLD, sx, cy + 1, sz);
             }
         } else {
-            // Wave 3: FINAL BOSS!
-            run.remainingMobs = 1;
             run.currentBossLabel = run.tier.bossTitle;
             broadcastToRun(run, "&4&l☠ FINAL BOSS &8— " + run.tier.bossTitle + " &chas awakened!");
             for (UUID uid : run.players) {
@@ -490,8 +659,8 @@ public final class DungeonManager implements Listener {
         World w = ensureDungeonWorld();
         if (w == null) return;
         Location c = new Location(w, tier.cx, tier.cy, tier.cz);
-        for (Entity e : w.getNearbyEntities(c, 28, 20, 28)) {
-            if (e instanceof LivingEntity && !(e instanceof Player)) {
+        for (Entity e : w.getNearbyEntities(c, 30, 30, 30)) {
+            if (isDungeonEnemy(e)) {
                 e.remove();
             }
         }
@@ -506,7 +675,7 @@ public final class DungeonManager implements Listener {
         Location loc = dead.getLocation();
         Tier matched = null;
         for (Tier t : Tier.values()) {
-            if (Math.abs(loc.getX() - t.cx) <= 28 && Math.abs(loc.getZ() - t.cz) <= 28) {
+            if (Math.abs(loc.getX() - t.cx) <= 30 && Math.abs(loc.getZ() - t.cz) <= 30) {
                 matched = t;
                 break;
             }
@@ -514,21 +683,11 @@ public final class DungeonManager implements Listener {
         if (matched == null) return;
 
         ActiveRun run = activeRuns.get(matched);
-        if (run == null || run.finishing) return;
+        if (run == null || run.finishing || run.waveTransitioning) return;
 
-        // Ignore extra summoned minions (e.g. boss summons) when counting wave completion by checking remaining alive mobs in arena!
         Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> {
-            if (activeRuns.get(run.tier) != run || run.finishing) return;
-            World w = ensureDungeonWorld();
-            if (w == null) return;
-            Location c = new Location(w, run.tier.cx, run.tier.cy, run.tier.cz);
-            int alive = 0;
-            for (Entity e : w.getNearbyEntities(c, 26, 18, 26)) {
-                if (e instanceof LivingEntity && !(e instanceof Player) && !e.isDead()) {
-                    alive++;
-                }
-            }
-            run.remainingMobs = alive;
+            if (activeRuns.get(run.tier) != run || run.finishing || run.waveTransitioning) return;
+            int alive = countAliveEnemies(run.tier);
             if (alive > 0) {
                 for (UUID uid : run.players) {
                     Player p = Bukkit.getPlayer(uid);
@@ -536,42 +695,8 @@ public final class DungeonManager implements Listener {
                         p.sendActionBar(MessageHandler.colorize("&6Wave " + run.wave + "/3 &8| &c" + alive + " &7enemies remaining"));
                     }
                 }
-                return;
-            }
-
-            run.clearBossBar();
-            if (run.wave == 1) {
-                broadcastToRun(run, "&a✦ Wave 1 cleared! &6Mini-Boss spawns in 4 seconds...");
-                Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> spawnWave(run, 2), 80L);
-            } else if (run.wave == 2) {
-                broadcastToRun(run, "&a✦ Mini-Boss defeated! &4Final Boss awakens in 4 seconds...");
-                Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> spawnWave(run, 3), 80L);
-            } else if (run.wave == 3) {
-                run.finishing = true;
-                broadcastToRun(run, "&6&l✦ DUNGEON CLEARED! &aRun &e/" + run.tier.id + " &ato run again, or &e/overworld &ato return!");
-                for (UUID uid : run.players) {
-                    Player p = Bukkit.getPlayer(uid);
-                    if (p != null && p.isOnline()) {
-                        p.sendTitle(MessageHandler.colorize("&6&l✦ VICTORY ✦"), MessageHandler.colorize("&aDungeon Cleared! Returning in 15s..."), 10, 60, 15);
-                        XSound.UI_TOAST_CHALLENGE_COMPLETE.record().withVolume(0.9f).withPitch(1.0f).soundPlayer().forPlayers(p).play();
-                    }
-                }
-                final Tier doneTier = run.tier;
-                new BukkitRunnable() {
-                    @Override
-                    public void run() {
-                        ActiveRun cur = activeRuns.get(doneTier);
-                        if (cur != run) return;
-                        for (UUID uid : new HashSet<>(run.players)) {
-                            Player p = Bukkit.getPlayer(uid);
-                            if (p != null && p.isOnline() && DUNGEON_WORLD.equals(p.getWorld().getName())) {
-                                teleportToOverworld(p);
-                            }
-                        }
-                        run.clearBossBar();
-                        activeRuns.remove(doneTier);
-                    }
-                }.runTaskLater(SkillsPro.get(), 300L);
+            } else {
+                advanceWave(run);
             }
         }, 2L);
     }
@@ -604,6 +729,9 @@ public final class DungeonManager implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
+        UUID id = event.getPlayer().getUniqueId();
+        dummyHits.remove(id);
+        dummyMaxHit.remove(id);
         removePlayerFromRun(event.getPlayer());
     }
 
