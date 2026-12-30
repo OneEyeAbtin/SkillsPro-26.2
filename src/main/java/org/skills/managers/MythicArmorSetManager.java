@@ -94,6 +94,7 @@ public final class MythicArmorSetManager implements Listener {
                             applyEffect(player, XPotion.JUMP_BOOST, 65, 0);  // Jump Boost I
                             break;
                         case "ARMOR_DANTE":
+                            applyEffect(player, XPotion.SPEED, 65, 0);       // Permanent Speed I (+20% — scales to Speed II at SSS Style!)
                             applyEffect(player, XPotion.FIRE_RESISTANCE, 80, 0);
                             break;
                         case "ARMOR_SAURON":
@@ -427,18 +428,10 @@ public final class MythicArmorSetManager implements Listener {
             }
         }
 
-        // 2. DANTE — Balanced Devil Trigger Siphon (2.0s CD: 1.5 HP normally, 2.5 HP at S/SS/SSS Style!) + Strength I
+        // 2. DANTE — Devil Trigger Fury: Strength I + Speed I refresh in combat (Lifesteal lives on Rebellion Greatsword!)
         if ("ARMOR_DANTE".equals(setId)) {
             applyEffect(player, XPotion.STRENGTH, 90, 0);
-            Long nextSiphon = DANTE_SIPHON_CD.get(player.getUniqueId());
-            if (nextSiphon == null || now >= nextSiphon) {
-                DANTE_SIPHON_CD.put(player.getUniqueId(), now + 2_000L);
-                double styleMult = org.skills.abilities.dante.DantePassive.getStyleDamageMultiplier(player);
-                double healAmt = (styleMult >= 1.18) ? 2.5 : 1.5; // 0.75 heart normally, 1.25 hearts at S+ Style!
-                healPlayer(player, healAmt);
-                Location t = target.getLocation().add(0, 1.0, 0);
-                spawnDust(t.getWorld(), t.getX(), t.getY(), t.getZ(), 240, 25, 45, 1.1f);
-            }
+            applyEffect(player, XPotion.SPEED, 90, 0);
         }
 
         // 3. REI — +30% faster Sync Ratio buildup on Trident strike

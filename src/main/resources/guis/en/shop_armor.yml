@@ -98,15 +98,16 @@ options:
   # COLUMN 2 (posx: 4) — DANTE (Devil Trigger)
   # ==========================================================
   sell-weapon-dante:
-    name: "&4&l🔥 Rebellion, Devil Sword Dante"
+    name: "&4&l🔥 Rebellion, Devil Greatsword"
     material: NETHERITE_SWORD
     skills-item: weapon-dante
     glow: true
     flags: [ HIDE_ATTRIBUTES ]
     lore:
-      - "&4Elite Class: &c&lDante &8(Sword)"
-      - "&7Sharpness VI • Fire III • Sweeping IV"
-      - "&c+11.5 Dmg • Fast Swing • +14% Speed • +4 HP"
+      - "&4Elite Class: &c&lDante &8(Heavy Greatsword)"
+      - "&7Sharpness VI • Fire III • Sweeping IV • Unbreakable"
+      - "&c+14.5 Dmg • Slow Heavy Swing • +0.75 Reach • +16% Spd"
+      - "&4✦ Charged Greatsword Lifesteal &8(14%, cap 1.5♥)"
       - "&e✦ -50% Skill Cooldowns &8(Dante Only)"
       - ""
       - "&3Cost&8: &e5,000 Souls"
@@ -124,7 +125,7 @@ options:
       - "&4Elite Set: &cDante &8(1/4)"
       - "&7Protection V • Fire Prot IV • +2 Max HP"
       - "&c✦ 4-Pc Bonus: &fDevil Trigger"
-      - "&7  DT Wings • Regen II • 15% Lifesteal • Sin Nova"
+      - "&7  DT Wings • Speed I • Strength I • Sin Nova (<35% HP)"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_NETHERITE
@@ -141,7 +142,7 @@ options:
       - "&4Elite Set: &cDante &8(2/4)"
       - "&7Protection V • Fire Prot IV • +4 Max HP"
       - "&c✦ 4-Pc Bonus: &fDevil Trigger"
-      - "&7  DT Wings • Regen II • 15% Lifesteal • Sin Nova"
+      - "&7  DT Wings • Speed I • Strength I • Sin Nova (<35% HP)"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_NETHERITE
@@ -158,7 +159,7 @@ options:
       - "&4Elite Set: &cDante &8(3/4)"
       - "&7Protection V • Fire Prot IV • +2 Max HP"
       - "&c✦ 4-Pc Bonus: &fDevil Trigger"
-      - "&7  DT Wings • Regen II • 15% Lifesteal • Sin Nova"
+      - "&7  DT Wings • Speed I • Strength I • Sin Nova (<35% HP)"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_NETHERITE
@@ -175,7 +176,7 @@ options:
       - "&4Elite Set: &cDante &8(4/4)"
       - "&7Protection V • Feather Falling IV • +2 Max HP"
       - "&c✦ 4-Pc Bonus: &fDevil Trigger"
-      - "&7  DT Wings • Regen II • 15% Lifesteal • Sin Nova"
+      - "&7  DT Wings • Speed I • Strength I • Sin Nova (<35% HP)"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_NETHERITE
