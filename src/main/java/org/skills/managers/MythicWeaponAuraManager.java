@@ -1,5 +1,6 @@
 package org.skills.managers;
 
+import com.cryptomorin.xseries.XSound;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -7,27 +8,48 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Registry;
 import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 import org.skills.data.managers.SkilledPlayer;
+import org.skills.main.SkillsPro;
+import org.skills.utils.EntityUtil;
 import org.skills.utils.SkillsItemTag;
 
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Class-specific Mythic Weapon manager:
  * 1. Grants 50% skill cooldown reduction ONLY when holding your own class's Mythic Weapon.
- * 2. Renders sleek geometric particle auras strictly at boot-level or behind the player's back
- *    so they look dramatic in third-person and to other players without ever flooding first-person view.
+ * 2. Renders sleek geometric particle auras strictly at boot-level or behind the player's back.
+ * 3. Fires signature Elite 5 Weapon Secondary-Hit AoE effects (same DMG as the weapon hit, 2 ticks later!)
+ *    + reliable Rebellion Greatsword Lifesteal!
  */
-public final class MythicWeaponAuraManager {
+public final class MythicWeaponAuraManager implements Listener {
     private static int tickStep = 0;
     private static boolean started = false;
     private static final ThreadLocal<ItemStack> PENDING_ITEM = new ThreadLocal<>();
+    private static final Map<UUID, Long> WEAPON_PROC_CD = new ConcurrentHashMap<>();
+    private static final Set<UUID> IN_WEAPON_PROC = ConcurrentHashMap.newKeySet();
+
+    public MythicWeaponAuraManager() {
+    }
 
     public static void setPendingItem(ItemStack item) {
         PENDING_ITEM.set(item);
@@ -37,7 +59,199 @@ public final class MythicWeaponAuraManager {
         PENDING_ITEM.remove();
     }
 
-    private MythicWeaponAuraManager() {
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onEliteWeaponHit(EntityDamageByEntityEvent event) {
+        if (!(event.getDamager() instanceof Player)) return;
+        if (!(event.getEntity() instanceof LivingEntity)) return;
+
+        Player player = (Player) event.getDamager();
+        if (IN_WEAPON_PROC.contains(player.getUniqueId())) return;
+
+        ItemStack held = player.getInventory().getItemInMainHand();
+        String weaponId = resolveWeapon(held);
+        if (weaponId == null) return;
+
+        // Only trigger on the 5 Elite Mythic Weapons (and skip weak spam-clicks < 6.0 dmg!)
+        long cdMs;
+        switch (weaponId) {
+            case "WEAPON_DANTE":   cdMs = 850L; break;
+            case "WEAPON_VERGIL":  cdMs = 550L; break;
+            case "WEAPON_REI":     cdMs = 600L; break;
+            case "WEAPON_DRAGOON": cdMs = 550L; break;
+            case "WEAPON_TITAN":   cdMs = 850L; break;
+            default: return;
+        }
+
+        double hitDmg = event.getDamage();
+        if (hitDmg < 6.0) return;
+
+        long now = System.currentTimeMillis();
+        Long nextReady = WEAPON_PROC_CD.get(player.getUniqueId());
+        if (nextReady != null && now < nextReady) return;
+        WEAPON_PROC_CD.put(player.getUniqueId(), now + cdMs);
+
+        LivingEntity primaryTarget = (LivingEntity) event.getEntity();
+        final double secondHitDmg = hitDmg;
+
+        // Dante Rebellion Greatsword Lifesteal (14% of charged hit damage, cap 3.0 HP / 1.5 Hearts!)
+        if ("WEAPON_DANTE".equals(weaponId)) {
+            double heal = Math.min(3.0, hitDmg * 0.14);
+            AttributeInstance maxAttr = player.getAttribute(Attribute.MAX_HEALTH);
+            double maxHp = maxAttr != null ? maxAttr.getValue() : 20.0;
+            if (heal > 0.2 && player.getHealth() < maxHp) {
+                player.setHealth(Math.min(maxHp, player.getHealth() + heal));
+                spawnDust(player.getWorld(), player.getLocation().getX(), player.getLocation().getY() + 1.1, player.getLocation().getZ(), 240, 20, 40, 1.25f);
+            }
+        }
+
+        // Fire the signature Secondary-Hit AoE effect 2 ticks later (bypasses i-frames so it acts as a true 2nd hit!)
+        Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> {
+            if (!player.isOnline() || player.isDead()) return;
+            IN_WEAPON_PROC.add(player.getUniqueId());
+            try {
+                triggerEliteSecondaryHit(player, primaryTarget, weaponId, secondHitDmg);
+            } finally {
+                IN_WEAPON_PROC.remove(player.getUniqueId());
+            }
+        }, 2L);
+    }
+
+    private static void triggerEliteSecondaryHit(Player player, LivingEntity primaryTarget, String weaponId, double dmg) {
+        Location eye = player.getEyeLocation();
+        World w = eye.getWorld();
+        if (w == null) return;
+        Location targetLoc = (primaryTarget != null && primaryTarget.isValid())
+                ? primaryTarget.getLocation().add(0, 1.0, 0)
+                : eye.clone().add(eye.getDirection().normalize().multiply(3.0));
+
+        switch (weaponId) {
+            case "WEAPON_DANTE": {
+                // Crimson Greatsword Crescent Arc (5.5m wide 140-degree sweep in front of Dante!)
+                double yawRad = Math.toRadians(eye.getYaw());
+                Vector fwd = new Vector(-Math.sin(yawRad), 0, Math.cos(yawRad)).normalize();
+                Location origin = player.getLocation().add(0, 1.1, 0);
+                for (int i = -9; i <= 9; i++) {
+                    double ang = yawRad + Math.toRadians(i * 7.5);
+                    double rx = -Math.sin(ang);
+                    double rz = Math.cos(ang);
+                    for (double dist = 2.4; dist <= 5.2; dist += 1.4) {
+                        spawnDust(w, origin.getX() + rx * dist, origin.getY() + (i * 0.03), origin.getZ() + rz * dist, 245, 25, 35, 1.55f);
+                    }
+                    if (i % 3 == 0) {
+                        w.spawnParticle(Particle.FLAME, origin.getX() + rx * 4.2, origin.getY(), origin.getZ() + rz * 4.2, 1, 0.05, 0.05, 0.05, 0.02);
+                    }
+                }
+                XSound.ENTITY_PLAYER_ATTACK_SWEEP.record().withVolume(0.95f).withPitch(0.75f).soundPlayer().atLocation(origin).play();
+                for (Entity e : w.getNearbyEntities(origin, 5.8, 3.0, 5.8)) {
+                    if (EntityUtil.filterEntity(player, e)) continue;
+                    Vector toE = e.getLocation().toVector().subtract(origin.toVector()).setY(0);
+                    if (toE.lengthSquared() > 0.01 && toE.normalize().dot(fwd) < -0.15) continue;
+                    LivingEntity le = (LivingEntity) e;
+                    le.setNoDamageTicks(0);
+                    DamageManager.damage(le, player, dmg);
+                    le.setFireTicks(Math.max(le.getFireTicks(), 50));
+                }
+                break;
+            }
+
+            case "WEAPON_VERGIL": {
+                // Spatial Judgement Rift (4.5m intersecting cyan slash dome around target!)
+                for (int s = -6; s <= 6; s++) {
+                    double off = s * 0.45;
+                    spawnDust(w, targetLoc.getX() + off, targetLoc.getY() + off * 0.4, targetLoc.getZ(), 0, 235, 255, 1.4f);
+                    spawnDust(w, targetLoc.getX() - off * 0.5, targetLoc.getY() + off * 0.5, targetLoc.getZ() + off * 0.6, 120, 245, 255, 1.3f);
+                    spawnDust(w, targetLoc.getX(), targetLoc.getY() - off * 0.3, targetLoc.getZ() + off, 25, 130, 255, 1.35f);
+                }
+                w.spawnParticle(Particle.SOUL_FIRE_FLAME, targetLoc, 14, 1.2, 0.8, 1.2, 0.05);
+                XSound.ENTITY_PLAYER_ATTACK_SWEEP.record().withVolume(0.85f).withPitch(1.85f).soundPlayer().atLocation(targetLoc).play();
+                for (Entity e : w.getNearbyEntities(targetLoc, 4.5, 3.0, 4.5)) {
+                    if (EntityUtil.filterEntity(player, e)) continue;
+                    LivingEntity le = (LivingEntity) e;
+                    le.setNoDamageTicks(0);
+                    DamageManager.damage(le, player, dmg);
+                }
+                break;
+            }
+
+            case "WEAPON_REI": {
+                // Crimson Twin-Helix Spear of Longinus Piercing Beam (6.5m straight through target & behind!)
+                Vector dir = eye.getDirection().normalize();
+                Vector right = dir.clone().crossProduct(new Vector(0, 1, 0));
+                if (right.lengthSquared() < 0.01) right = new Vector(1, 0, 0);
+                right.normalize();
+                Location start = eye.clone().add(dir.clone().multiply(1.0));
+                for (int step = 0; step <= 18; step++) {
+                    double d = step * 0.36;
+                    double swirl = Math.sin(step * 0.7) * 0.45;
+                    Location centerPt = start.clone().add(dir.clone().multiply(d));
+                    spawnDust(w, centerPt.getX() + right.getX() * swirl, centerPt.getY() + Math.cos(step * 0.7) * 0.35, centerPt.getZ() + right.getZ() * swirl, 235, 18, 38, 1.45f);
+                    spawnDust(w, centerPt.getX() - right.getX() * swirl, centerPt.getY() - Math.cos(step * 0.7) * 0.35, centerPt.getZ() - right.getZ() * swirl, 255, 165, 28, 1.2f);
+                }
+                XSound.ITEM_TRIDENT_THROW.record().withVolume(0.85f).withPitch(1.45f).soundPlayer().atLocation(start).play();
+                Set<UUID> hit = ConcurrentHashMap.newKeySet();
+                for (double d = 1.5; d <= 6.5; d += 1.25) {
+                    Location probe = start.clone().add(dir.clone().multiply(d));
+                    for (Entity e : w.getNearbyEntities(probe, 1.8, 2.0, 1.8)) {
+                        if (EntityUtil.filterEntity(player, e)) continue;
+                        if (!hit.add(e.getUniqueId())) continue;
+                        LivingEntity le = (LivingEntity) e;
+                        le.setNoDamageTicks(0);
+                        DamageManager.damage(le, player, dmg);
+                    }
+                }
+                break;
+            }
+
+            case "WEAPON_DRAGOON": {
+                // Ornstein Golden Lightning Cross-Nova (5.0m radius around target!)
+                for (int i = 0; i < 20; i++) {
+                    double ang = (i * Math.PI * 2.0) / 20.0;
+                    spawnDust(w, targetLoc.getX() + Math.cos(ang) * 4.5, targetLoc.getY(), targetLoc.getZ() + Math.sin(ang) * 4.5, 255, 205, 30, 1.5f);
+                    if (i % 2 == 0) {
+                        spawnDust(w, targetLoc.getX() + Math.cos(ang) * 2.4, targetLoc.getY() + 0.3, targetLoc.getZ() + Math.sin(ang) * 2.4, 255, 248, 175, 1.3f);
+                    }
+                }
+                w.spawnParticle(Particle.ELECTRIC_SPARK, targetLoc, 28, 1.8, 0.7, 1.8, 0.12);
+                XSound.ENTITY_LIGHTNING_BOLT_IMPACT.record().withVolume(0.55f).withPitch(1.65f).soundPlayer().atLocation(targetLoc).play();
+                for (Entity e : w.getNearbyEntities(targetLoc, 5.0, 3.0, 5.0)) {
+                    if (EntityUtil.filterEntity(player, e)) continue;
+                    LivingEntity le = (LivingEntity) e;
+                    le.setNoDamageTicks(0);
+                    DamageManager.damage(le, player, dmg);
+                }
+                break;
+            }
+
+            case "WEAPON_TITAN": {
+                // Sauron Grond Mordor Volcanic Quake (5.5m magma-obsidian ground shockwave!)
+                Location ground = targetLoc.clone().add(0, -0.7, 0);
+                for (int i = 0; i < 22; i++) {
+                    double ang = (i * Math.PI * 2.0) / 22.0;
+                    spawnDust(w, ground.getX() + Math.cos(ang) * 5.0, ground.getY() + 0.2, ground.getZ() + Math.sin(ang) * 5.0, 255, 72, 10, 1.65f);
+                    spawnDust(w, ground.getX() + Math.cos(ang) * 2.8, ground.getY() + 0.35, ground.getZ() + Math.sin(ang) * 2.8, 45, 10, 12, 1.4f);
+                }
+                w.spawnParticle(Particle.FLAME, ground.clone().add(0, 0.3, 0), 22, 1.8, 0.3, 1.8, 0.08);
+                XSound.ITEM_MACE_SMASH_GROUND.record().withVolume(0.9f).withPitch(0.7f).soundPlayer().atLocation(ground).play();
+                for (Entity e : w.getNearbyEntities(ground, 5.5, 3.2, 5.5)) {
+                    if (EntityUtil.filterEntity(player, e)) continue;
+                    LivingEntity le = (LivingEntity) e;
+                    le.setNoDamageTicks(0);
+                    DamageManager.damage(le, player, dmg);
+                    le.setFireTicks(Math.max(le.getFireTicks(), 40));
+                }
+                break;
+            }
+
+            default:
+                break;
+        }
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        UUID id = event.getPlayer().getUniqueId();
+        WEAPON_PROC_CD.remove(id);
+        IN_WEAPON_PROC.remove(id);
     }
 
     public static void start(Plugin plugin) {

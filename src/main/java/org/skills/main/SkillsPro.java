@@ -132,6 +132,7 @@ public class SkillsPro extends JavaPlugin {
         registerEvent(new InteractiveGUIManager());
         registerEvent(new SkillItemManager());
         MythicWeaponAuraManager.start(this);
+        registerEvent(new MythicWeaponAuraManager());
         MythicArmorSetManager.start(this);
         registerEvent(new MythicArmorSetManager());
         registerEvent(new SoulEconomyManager());

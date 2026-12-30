@@ -194,22 +194,6 @@ public class DantePassive extends Ability {
                 double mult = getStyleDamageMultiplier(player);
                 if (mult > 1.0) event.setDamage(event.getDamage() * mult);
 
-                // Rebellion Greatsword Charged Lifesteal (requires heavy swing cooldown >= 85%, 0.85s CD, cap 3.0 HP/hit!)
-                if ("WEAPON_DANTE".equals(org.skills.managers.MythicWeaponAuraManager.resolveWeapon(player.getInventory().getItemInMainHand()))
-                        && player.getAttackCooldown() >= 0.85f
-                        && GREATSWORD_LIFESTEAL_CD.getIfPresent(player.getUniqueId()) == null) {
-                    GREATSWORD_LIFESTEAL_CD.put(player.getUniqueId(), System.currentTimeMillis());
-                    double heal = Math.min(3.0, event.getDamage() * 0.14);
-                    org.bukkit.attribute.AttributeInstance maxAttr = player.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
-                    double maxHp = maxAttr != null ? maxAttr.getValue() : 20.0;
-                    if (heal > 0.2 && player.getHealth() < maxHp) {
-                        player.setHealth(Math.min(maxHp, player.getHealth() + heal));
-                        event.getEntity().getWorld().spawnParticle(org.bukkit.Particle.DUST,
-                                event.getEntity().getLocation().add(0, 1.1, 0), 6, 0.3, 0.3, 0.3, 0,
-                                new org.bukkit.Particle.DustOptions(org.bukkit.Color.fromRGB(235, 20, 42), 1.25f));
-                    }
-                }
-
                 if (LAST_ATTACK.getIfPresent(player.getUniqueId()) == null) {
                     double gain = getScaling(info, "gain");
                     if (gain <= 0) gain = 6.0;
