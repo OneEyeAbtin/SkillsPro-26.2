@@ -20,7 +20,11 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ArmorMeta;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.trim.ArmorTrim;
+import org.bukkit.inventory.meta.trim.TrimMaterial;
+import org.bukkit.inventory.meta.trim.TrimPattern;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.util.Vector;
@@ -34,42 +38,116 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Elite 5 Mythic Armor Set Manager:
- * - Detects full 4-piece Elite Armor sets (Vergil, Dante, Rei, Ornstein, Sauron)
- * - Renders signature geometric set-bonus particle auras (strictly boot-level or behind back)
- * - Grants genuine endgame combat set bonuses (A.T. Field Matrix, Devil Trigger, True Motivation,
- *   Dragonslayer's Grace, and One Ring Dominion).
+ * - Auto-applies iconic Armor Trims to all 5 Elite Sets
+ * - Renders full, crisp, eye-pleasing geometric auras strictly behind the back or at boot level
+ *   (Devil Trigger Wings, A.T. Field Octagon Shield, Yamato Mirage Blades, Ornstein Lightning Wings, Eye of Sauron)
+ * - Grants empowered endgame 4-piece combat set bonuses!
  */
 public final class MythicArmorSetManager implements Listener {
     private static int tickStep = 0;
     private static boolean started = false;
 
     private static final Map<UUID, Long> REI_BLOCK_CD = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> REI_ABSORB_CD = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> DANTE_BURST_CD = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> VERGIL_HIT_COUNT = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> VERGIL_PARRY_CD = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> ORNSTEIN_LIGHTNING_CD = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> ORNSTEIN_GUTS_CD = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> SAURON_SLAM_CD = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> SAURON_TERROR_CD = new ConcurrentHashMap<>();
 
     public static void start(Plugin plugin) {
         if (started || plugin == null) return;
         started = true;
+        // Run every 2 ticks (10 FPS) for buttery-smooth, crisp geometric particle formations!
         Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             tickStep = (tickStep + 1) & 0x7FFF;
             for (Player player : Bukkit.getOnlinePlayers()) {
                 if (!player.isOnline() || player.isDead() || player.isInvisible()) continue;
+
+                // Ensure equipped Elite pieces always carry their iconic Armor Trim
+                if (tickStep % 20 == 0) {
+                    ItemStack[] armor = player.getInventory().getArmorContents();
+                    boolean changed = false;
+                    for (int i = 0; i < armor.length; i++) {
+                        if (applyTrimIfMissing(armor[i])) changed = true;
+                    }
+                    if (changed) player.getInventory().setArmorContents(armor);
+                }
+
                 String setId = getEquippedFullSet(player);
                 if (setId == null) continue;
 
                 spawnSetAura(player, setId);
 
-                // Refresh passive speed buffs every ~2s
+                // Refresh passive endgame set buffs every 2 seconds (20 ticks = 10 steps)
                 if (tickStep % 10 == 0) {
-                    if ("ARMOR_VERGIL".equals(setId) || "ARMOR_ORNSTEIN".equals(setId)) {
-                        applyEffect(player, XPotion.SPEED, 60, 0);
+                    switch (setId) {
+                        case "ARMOR_VERGIL":
+                            applyEffect(player, XPotion.SPEED, 65, 1);   // Speed II
+                            applyEffect(player, XPotion.HASTE, 65, 0);   // Haste I
+                            break;
+                        case "ARMOR_ORNSTEIN":
+                            applyEffect(player, XPotion.SPEED, 65, 1);       // Speed II
+                            applyEffect(player, XPotion.JUMP_BOOST, 65, 0);  // Jump Boost I
+                            break;
+                        case "ARMOR_DANTE":
+                            applyEffect(player, XPotion.FIRE_RESISTANCE, 80, 0);
+                            break;
+                        case "ARMOR_SAURON":
+                            applyEffect(player, XPotion.FIRE_RESISTANCE, 80, 0);
+                            applyEffect(player, XPotion.STRENGTH, 65, 0);    // Strength I
+                            break;
+                        case "ARMOR_REI":
+                            applyEffect(player, XPotion.WATER_BREATHING, 80, 0);
+                            if (player.isInWater()) applyEffect(player, XPotion.DOLPHINS_GRACE, 80, 0);
+                            if (ReiPassive.getSyncProgress(player) >= 0.90) {
+                                long now = System.currentTimeMillis();
+                                Long nextAbs = REI_ABSORB_CD.get(player.getUniqueId());
+                                if (nextAbs == null || now >= nextAbs) {
+                                    REI_ABSORB_CD.put(player.getUniqueId(), now + 15_000L);
+                                    applyEffect(player, XPotion.ABSORPTION, 320, 1); // 4 golden shield hearts!
+                                }
+                            }
+                            break;
+                        default:
+                            break;
                     }
                 }
             }
-        }, 25L, 4L);
+        }, 20L, 2L);
+    }
+
+    /**
+     * Applies the iconic ArmorTrim for each of the Elite 5 sets if missing.
+     */
+    public static boolean applyTrimIfMissing(ItemStack item) {
+        if (item == null || item.getType().isAir()) return false;
+        String setId = resolveArmor(item);
+        if (setId == null) return false;
+        ItemMeta meta = item.getItemMeta();
+        if (!(meta instanceof ArmorMeta)) return false;
+        ArmorMeta armorMeta = (ArmorMeta) meta;
+        if (armorMeta.hasTrim()) return false;
+
+        ArmorTrim trim = getTrimForSet(setId);
+        if (trim == null) return false;
+        armorMeta.setTrim(trim);
+        item.setItemMeta(armorMeta);
+        return true;
+    }
+
+    public static ArmorTrim getTrimForSet(String setId) {
+        if (setId == null) return null;
+        switch (setId) {
+            case "ARMOR_VERGIL":   return new ArmorTrim(TrimMaterial.QUARTZ, TrimPattern.SILENCE);
+            case "ARMOR_DANTE":    return new ArmorTrim(TrimMaterial.REDSTONE, TrimPattern.SPIRE);
+            case "ARMOR_REI":      return new ArmorTrim(TrimMaterial.GOLD, TrimPattern.FLOW);
+            case "ARMOR_ORNSTEIN": return new ArmorTrim(TrimMaterial.REDSTONE, TrimPattern.WARD);
+            case "ARMOR_SAURON":   return new ArmorTrim(TrimMaterial.GOLD, TrimPattern.SILENCE);
+            default:               return null;
+        }
     }
 
     public static String resolveArmor(ItemStack item) {
@@ -111,14 +189,18 @@ public final class MythicArmorSetManager implements Listener {
         if (effect != null) player.addPotionEffect(effect);
     }
 
+    private static void healPlayer(Player player, double amount) {
+        AttributeInstance maxAttr = player.getAttribute(Attribute.MAX_HEALTH);
+        double maxHp = maxAttr != null ? maxAttr.getValue() : 20.0;
+        player.setHealth(Math.min(maxHp, player.getHealth() + amount));
+    }
+
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onFallDamage(EntityDamageEvent event) {
         if (event.getCause() != EntityDamageEvent.DamageCause.FALL) return;
         if (!(event.getEntity() instanceof Player)) return;
         Player player = (Player) event.getEntity();
-        String setId = getEquippedFullSet(player);
-        // Sauron's One Ring Dominion grants 100% Fall Damage Immunity for endless Elytra Mace dives!
-        if ("ARMOR_SAURON".equals(setId)) {
+        if ("ARMOR_SAURON".equals(getEquippedFullSet(player))) {
             event.setCancelled(true);
         }
     }
@@ -132,88 +214,141 @@ public final class MythicArmorSetManager implements Listener {
 
         long now = System.currentTimeMillis();
 
-        // REI — A.T. Field Matrix: Negate 1 full attack every 10s with octagonal golden burst!
+        // 1. REI — A.T. Field Matrix (8s CD): Full attack nullification + vertical octagon flash + 10 reflect dmg + 2 Hearts heal + +20% Sync!
         if ("ARMOR_REI".equals(setId)) {
             Long next = REI_BLOCK_CD.get(player.getUniqueId());
             if (next == null || now >= next) {
-                REI_BLOCK_CD.put(player.getUniqueId(), now + 10_000L);
+                REI_BLOCK_CD.put(player.getUniqueId(), now + 8_000L);
                 event.setCancelled(true);
+                healPlayer(player, 4.0);
                 World w = player.getWorld();
-                Location c = player.getLocation().add(0, 1.0, 0);
-                for (int i = 0; i < 8; i++) {
-                    double ang = (i * Math.PI * 2.0) / 8.0;
-                    spawnDust(w, c.getX() + Math.cos(ang) * 1.4, c.getY(), c.getZ() + Math.sin(ang) * 1.4, 255, 165, 25, 1.35f);
+                Location c = player.getLocation().add(0, 1.1, 0);
+                for (int ring = 1; ring <= 2; ring++) {
+                    double r = ring * 0.95;
+                    for (int i = 0; i < 8; i++) {
+                        double ang = (i * Math.PI * 2.0) / 8.0;
+                        spawnDust(w, c.getX() + Math.cos(ang) * r, c.getY(), c.getZ() + Math.sin(ang) * r, 255, 165, 20, 1.5f);
+                        spawnDust(w, c.getX() + Math.cos(ang) * r, c.getY() + 0.5, c.getZ() + Math.sin(ang) * r, 255, 100, 15, 1.2f);
+                    }
                 }
                 XSound.BLOCK_BEACON_DEACTIVATE.record().withPitch(1.65f).soundPlayer().atLocation(c).play();
-                player.sendActionBar("§6§l⬡ A.T. FIELD MATRIX §8— §eAttack Neutralized!");
-                ReiPassive.addSync(player, 15.0);
+                player.sendActionBar("§6§l⬡ A.T. FIELD MATRIX §8— §eNullified + Reflected!");
+                ReiPassive.addSync(player, 20.0);
                 if (event.getDamager() instanceof LivingEntity) {
                     LivingEntity atk = (LivingEntity) event.getDamager();
+                    DamageManager.damage(atk, player, 10.0);
                     Vector push = atk.getLocation().toVector().subtract(player.getLocation().toVector());
                     if (push.lengthSquared() < 0.01) push = new Vector(0, 0.4, 0);
-                    atk.setVelocity(push.normalize().multiply(0.95).setY(0.35));
+                    atk.setVelocity(push.normalize().multiply(1.2).setY(0.42));
                 }
                 return;
             }
         }
 
-        // DANTE — Devil Trigger: Combat Regeneration I + automatic Sin Explosion below 30% HP (45s CD)
-        if ("ARMOR_DANTE".equals(setId)) {
-            applyEffect(player, XPotion.REGENERATION, 80, 0);
-            AttributeInstance maxHpAttr = player.getAttribute(Attribute.MAX_HEALTH);
-            double maxHp = maxHpAttr != null ? maxHpAttr.getValue() : 20.0;
-            if ((player.getHealth() - event.getFinalDamage()) <= maxHp * 0.30) {
-                Long next = DANTE_BURST_CD.get(player.getUniqueId());
-                if (next == null || now >= next) {
-                    DANTE_BURST_CD.put(player.getUniqueId(), now + 45_000L);
-                    applyEffect(player, XPotion.RESISTANCE, 80, 1);
-                    Location c = player.getLocation().add(0, 1.0, 0);
-                    World w = player.getWorld();
-                    for (int i = 0; i < 16; i++) {
-                        double ang = (i * Math.PI * 2.0) / 16.0;
-                        spawnDust(w, c.getX() + Math.cos(ang) * 2.4, c.getY(), c.getZ() + Math.sin(ang) * 2.4, 235, 20, 40, 1.5f);
-                    }
-                    w.spawnParticle(Particle.FLAME, c, 28, 1.4, 0.5, 1.4, 0.12);
-                    XSound.ENTITY_GENERIC_EXPLODE.record().withVolume(0.85f).withPitch(0.85f).soundPlayer().atLocation(c).play();
-                    player.sendActionBar("§4§l🔥 DEVIL TRIGGER BURST §8— §cSin Eruption!");
-                    for (Entity e : w.getNearbyEntities(c, 6.0, 3.5, 6.0)) {
-                        if (EntityUtil.filterEntity(player, e)) continue;
-                        LivingEntity target = (LivingEntity) e;
-                        DamageManager.damage(target, player, 12.0);
-                        target.setFireTicks(60);
-                        Vector push = target.getLocation().toVector().subtract(c.toVector());
-                        if (push.lengthSquared() < 0.01) push = new Vector(0, 0.5, 0);
-                        target.setVelocity(push.normalize().multiply(1.25).setY(0.45));
+        // 2. VERGIL — Yamato Spatial Parry (12s CD): Halves incoming hit & blinks cyan counter-slash (8 dmg)!
+        if ("ARMOR_VERGIL".equals(setId)) {
+            Long next = VERGIL_PARRY_CD.get(player.getUniqueId());
+            if (next == null || now >= next) {
+                VERGIL_PARRY_CD.put(player.getUniqueId(), now + 12_000L);
+                event.setDamage(event.getDamage() * 0.50);
+                XSound.ENTITY_PLAYER_ATTACK_SWEEP.record().withPitch(1.8f).soundPlayer().atLocation(player.getLocation()).play();
+                player.sendActionBar("§b§l⚡ YAMATO PARRY §8— §f-50% Hit + Counter Slash!");
+                if (event.getDamager() instanceof LivingEntity) {
+                    LivingEntity atk = (LivingEntity) event.getDamager();
+                    DamageManager.damage(atk, player, 8.0);
+                    Location t = atk.getLocation().add(0, 1.1, 0);
+                    for (int i = -4; i <= 4; i++) {
+                        spawnDust(t.getWorld(), t.getX() + i * 0.18, t.getY() + i * 0.12, t.getZ(), 0, 235, 255, 1.4f);
                     }
                 }
             }
         }
 
-        // ORNSTEIN — Dragonslayer's Grace: Cheat death once every 60s with a golden lightning shockwave!
-        if ("ARMOR_ORNSTEIN".equals(setId)) {
-            if (event.getFinalDamage() >= player.getHealth()) {
-                Long next = ORNSTEIN_GUTS_CD.get(player.getUniqueId());
+        // 3. DANTE — Devil Trigger: Regen II + Strength I + Sin Devil Burst below 40% HP (30s CD, 18 AoE dmg + 4 Hearts heal!)
+        if ("ARMOR_DANTE".equals(setId)) {
+            applyEffect(player, XPotion.REGENERATION, 90, 1);
+            applyEffect(player, XPotion.STRENGTH, 90, 0);
+            AttributeInstance maxHpAttr = player.getAttribute(Attribute.MAX_HEALTH);
+            double maxHp = maxHpAttr != null ? maxHpAttr.getValue() : 20.0;
+            if ((player.getHealth() - event.getFinalDamage()) <= maxHp * 0.40) {
+                Long next = DANTE_BURST_CD.get(player.getUniqueId());
                 if (next == null || now >= next) {
-                    ORNSTEIN_GUTS_CD.put(player.getUniqueId(), now + 60_000L);
-                    event.setCancelled(true);
-                    player.setHealth(Math.min(6.0, player.getAttribute(Attribute.MAX_HEALTH).getValue()));
-                    applyEffect(player, XPotion.SPEED, 100, 1);
-                    applyEffect(player, XPotion.RESISTANCE, 60, 1);
-                    Location c = player.getLocation();
-                    c.getWorld().strikeLightningEffect(c);
-                    c.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, c.clone().add(0, 1, 0), 30, 1.5, 0.8, 1.5, 0.15);
-                    player.sendActionBar("§6§l⚡ DRAGONSLAYER'S GRACE §8— §eDefied Death!");
-                    for (Entity e : c.getWorld().getNearbyEntities(c, 5.5, 3.0, 5.5)) {
+                    DANTE_BURST_CD.put(player.getUniqueId(), now + 30_000L);
+                    healPlayer(player, 8.0);
+                    applyEffect(player, XPotion.RESISTANCE, 120, 1);
+                    Location c = player.getLocation().add(0, 1.0, 0);
+                    World w = player.getWorld();
+                    for (int i = 0; i < 24; i++) {
+                        double ang = (i * Math.PI * 2.0) / 24.0;
+                        spawnDust(w, c.getX() + Math.cos(ang) * 3.2, c.getY(), c.getZ() + Math.sin(ang) * 3.2, 240, 20, 40, 1.6f);
+                    }
+                    w.spawnParticle(Particle.FLAME, c, 45, 2.0, 0.7, 2.0, 0.15);
+                    XSound.ENTITY_GENERIC_EXPLODE.record().withVolume(0.95f).withPitch(0.8f).soundPlayer().atLocation(c).play();
+                    player.sendActionBar("§4§l🔥 SIN DEVIL BURST §8— §c+4 Hearts & Hellfire Nova!");
+                    for (Entity e : w.getNearbyEntities(c, 7.0, 4.0, 7.0)) {
                         if (EntityUtil.filterEntity(player, e)) continue;
                         LivingEntity target = (LivingEntity) e;
-                        DamageManager.damage(target, player, 10.0);
+                        DamageManager.damage(target, player, 18.0);
+                        target.setFireTicks(100);
                         Vector push = target.getLocation().toVector().subtract(c.toVector());
                         if (push.lengthSquared() < 0.01) push = new Vector(0, 0.5, 0);
-                        target.setVelocity(push.normalize().multiply(1.2).setY(0.45));
+                        target.setVelocity(push.normalize().multiply(1.4).setY(0.55));
                     }
                 }
             }
         }
+
+        // 4. ORNSTEIN — Dragonslayer's Second Wind (45s CD): Cheat death at 5 Hearts + real lightning strikes (16 AoE dmg)!
+        if ("ARMOR_ORNSTEIN".equals(setId)) {
+            if (event.getFinalDamage() >= player.getHealth()) {
+                Long next = ORNSTEIN_GUTS_CD.get(player.getUniqueId());
+                if (next == null || now >= next) {
+                    ORNSTEIN_GUTS_CD.put(player.getUniqueId(), now + 45_000L);
+                    event.setCancelled(true);
+                    AttributeInstance maxAttr = player.getAttribute(Attribute.MAX_HEALTH);
+                    player.setHealth(Math.min(10.0, maxAttr != null ? maxAttr.getValue() : 20.0));
+                    applyEffect(player, XPotion.SPEED, 120, 2);      // Speed III
+                    applyEffect(player, XPotion.RESISTANCE, 100, 1); // Resistance II
+                    Location c = player.getLocation();
+                    c.getWorld().strikeLightningEffect(c);
+                    c.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, c.clone().add(0, 1, 0), 45, 2.0, 1.0, 2.0, 0.18);
+                    player.sendActionBar("§6§l⚡ DRAGONSLAYER'S SECOND WIND §8— §eDefied Death!");
+                    for (Entity e : c.getWorld().getNearbyEntities(c, 7.0, 3.5, 7.0)) {
+                        if (EntityUtil.filterEntity(player, e)) continue;
+                        LivingEntity target = (LivingEntity) e;
+                        c.getWorld().strikeLightningEffect(target.getLocation());
+                        DamageManager.damage(target, player, 16.0);
+                        Vector push = target.getLocation().toVector().subtract(c.toVector());
+                        if (push.lengthSquared() < 0.01) push = new Vector(0, 0.5, 0);
+                        target.setVelocity(push.normalize().multiply(1.35).setY(0.5));
+                    }
+                }
+            }
+        }
+
+        // 5. SAURON — Dark Lord's Terror (10s CD): Attackers get Wither II + Blindness + shadow-flame knockback!
+        if ("ARMOR_SAURON".equals(setId) && event.getDamager() instanceof LivingEntity) {
+            Long next = SAURON_TERROR_CD.get(player.getUniqueId());
+            if (next == null || now >= next) {
+                SAURON_TERROR_CD.put(player.getUniqueId(), now + 10_000L);
+                LivingEntity atk = (LivingEntity) event.getDamager();
+                applyEffect(atk, XPotion.WITHER, 60, 1);
+                applyEffect(atk, XPotion.BLINDNESS, 40, 0);
+                atk.setFireTicks(60);
+                Vector push = atk.getLocation().toVector().subtract(player.getLocation().toVector());
+                if (push.lengthSquared() < 0.01) push = new Vector(0, 0.4, 0);
+                atk.setVelocity(push.normalize().multiply(1.0).setY(0.35));
+                Location t = atk.getLocation().add(0, 1.0, 0);
+                t.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME, t, 14, 0.4, 0.5, 0.4, 0.06);
+                XSound.ENTITY_WITHER_HURT.record().withVolume(0.6f).withPitch(0.7f).soundPlayer().atLocation(t).play();
+            }
+        }
+    }
+
+    private static void applyEffect(LivingEntity entity, XPotion xpotion, int durationTicks, int amplifier) {
+        if (!xpotion.isSupported()) return;
+        PotionEffect effect = xpotion.buildPotionEffect(durationTicks, amplifier);
+        if (effect != null) entity.addPotionEffect(effect);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -228,61 +363,89 @@ public final class MythicArmorSetManager implements Listener {
         long now = System.currentTimeMillis();
         Material held = player.getInventory().getItemInMainHand().getType();
 
-        // VERGIL — True Motivation: Every 4th melee strike unleashes a free spectral Phantom Blade!
+        // 1. VERGIL — +20% Melee Crit + Mirage Barrage every 3rd hit (+10 bonus dmg + Slowness!)
         if ("ARMOR_VERGIL".equals(setId)) {
+            event.setDamage(event.getDamage() * 1.20);
             int hits = VERGIL_HIT_COUNT.merge(player.getUniqueId(), 1, Integer::sum);
-            if (hits >= 4) {
+            if (hits >= 3) {
                 VERGIL_HIT_COUNT.put(player.getUniqueId(), 0);
-                event.setDamage(event.getDamage() + 6.0);
+                event.setDamage(event.getDamage() + 10.0);
+                applyEffect(target, XPotion.SLOWNESS, 35, 1);
                 Location tLoc = target.getLocation().add(0, 1.1, 0);
-                spawnDust(tLoc.getWorld(), tLoc.getX(), tLoc.getY(), tLoc.getZ(), 0, 229, 255, 1.4f);
-                tLoc.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME, tLoc, 8, 0.3, 0.3, 0.3, 0.05);
+                for (int b = 0; b < 3; b++) {
+                    double ang = (b * Math.PI * 2.0) / 3.0;
+                    spawnDust(tLoc.getWorld(), tLoc.getX() + Math.cos(ang) * 0.7, tLoc.getY(), tLoc.getZ() + Math.sin(ang) * 0.7, 0, 235, 255, 1.5f);
+                }
+                tLoc.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME, tLoc, 12, 0.35, 0.4, 0.35, 0.06);
                 XSound.ENTITY_PLAYER_ATTACK_SWEEP.record().withPitch(1.75f).soundPlayer().atLocation(tLoc).play();
             }
         }
 
-        // DANTE — Devil Trigger: Combat Regeneration I on hit
+        // 2. DANTE — Devil Trigger: Regen II + Strength I + 15% Melee Life-Steal (cap 3 HP/hit)!
         if ("ARMOR_DANTE".equals(setId)) {
-            applyEffect(player, XPotion.REGENERATION, 80, 0);
-        }
-
-        // REI — Extra Sync Ratio buildup on Trident strike
-        if ("ARMOR_REI".equals(setId) && held == Material.TRIDENT) {
-            ReiPassive.addSync(player, 2.5);
-        }
-
-        // ORNSTEIN — Golden Lightning Spear Strikes (+3 bonus lightning dmg every 2s)
-        if ("ARMOR_ORNSTEIN".equals(setId) && held.name().endsWith("_SPEAR")) {
-            Long next = ORNSTEIN_LIGHTNING_CD.get(player.getUniqueId());
-            if (next == null || now >= next) {
-                ORNSTEIN_LIGHTNING_CD.put(player.getUniqueId(), now + 2_000L);
-                event.setDamage(event.getDamage() + 3.0);
-                Location tLoc = target.getLocation().add(0, 1.0, 0);
-                tLoc.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, tLoc, 14, 0.35, 0.5, 0.35, 0.08);
-                spawnDust(tLoc.getWorld(), tLoc.getX(), tLoc.getY(), tLoc.getZ(), 255, 200, 40, 1.3f);
-                XSound.ENTITY_LIGHTNING_BOLT_IMPACT.record().withVolume(0.35f).withPitch(1.8f).soundPlayer().atLocation(tLoc).play();
+            applyEffect(player, XPotion.REGENERATION, 90, 1);
+            applyEffect(player, XPotion.STRENGTH, 90, 0);
+            double steal = Math.min(3.0, event.getDamage() * 0.15);
+            if (steal > 0.2) {
+                healPlayer(player, steal);
+                Location t = target.getLocation().add(0, 1.0, 0);
+                spawnDust(t.getWorld(), t.getX(), t.getY(), t.getZ(), 240, 25, 45, 1.2f);
             }
         }
 
-        // SAURON — One Ring Dominion: Aerial Mace smashes (>= 3m fall) erupt in Mordor Shadow-Flame!
-        if ("ARMOR_SAURON".equals(setId) && held == Material.MACE && player.getFallDistance() >= 3.0f) {
+        // 3. REI — +30% faster Sync Ratio buildup on Trident strike
+        if ("ARMOR_REI".equals(setId) && held == Material.TRIDENT) {
+            ReiPassive.addSync(player, 4.0);
+        }
+
+        // 4. ORNSTEIN — Golden Chain Lightning on Spear hits (jumps to up to 3 foes for +6 dmg each, 1.5s CD!)
+        if ("ARMOR_ORNSTEIN".equals(setId) && held.name().endsWith("_SPEAR")) {
+            Long next = ORNSTEIN_LIGHTNING_CD.get(player.getUniqueId());
+            if (next == null || now >= next) {
+                ORNSTEIN_LIGHTNING_CD.put(player.getUniqueId(), now + 1_500L);
+                event.setDamage(event.getDamage() + 6.0);
+                Location tLoc = target.getLocation().add(0, 1.0, 0);
+                tLoc.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, tLoc, 20, 0.45, 0.6, 0.45, 0.1);
+                spawnDust(tLoc.getWorld(), tLoc.getX(), tLoc.getY(), tLoc.getZ(), 255, 210, 45, 1.5f);
+                XSound.ENTITY_LIGHTNING_BOLT_IMPACT.record().withVolume(0.45f).withPitch(1.75f).soundPlayer().atLocation(tLoc).play();
+                int chains = 0;
+                for (Entity e : tLoc.getWorld().getNearbyEntities(tLoc, 5.5, 3.0, 5.5)) {
+                    if (chains >= 3) break;
+                    if (EntityUtil.filterEntity(player, e) || e == target) continue;
+                    LivingEntity chainTarget = (LivingEntity) e;
+                    DamageManager.damage(chainTarget, player, 6.0);
+                    Location cLoc = chainTarget.getLocation().add(0, 1.0, 0);
+                    cLoc.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, cLoc, 12, 0.3, 0.4, 0.3, 0.08);
+                    spawnDust(cLoc.getWorld(), cLoc.getX(), cLoc.getY(), cLoc.getZ(), 255, 235, 120, 1.3f);
+                    chains++;
+                }
+            }
+        }
+
+        // 5. SAURON — One Ring Dominion: Aerial Mace smashes (>= 2.5m fall) trigger 7m Mordor Cataclysm (+14 AoE + heal 1.5 Hearts/enemy!)
+        if ("ARMOR_SAURON".equals(setId) && held == Material.MACE && player.getFallDistance() >= 2.5f) {
             Long next = SAURON_SLAM_CD.get(player.getUniqueId());
             if (next == null || now >= next) {
-                SAURON_SLAM_CD.put(player.getUniqueId(), now + 4_000L);
+                SAURON_SLAM_CD.put(player.getUniqueId(), now + 2_500L);
                 Location c = target.getLocation().add(0, 0.4, 0);
                 World w = c.getWorld();
-                for (int i = 0; i < 16; i++) {
-                    double ang = (i * Math.PI * 2.0) / 16.0;
-                    spawnDust(w, c.getX() + Math.cos(ang) * 3.2, c.getY(), c.getZ() + Math.sin(ang) * 3.2, 255, 75, 10, 1.5f);
+                for (int i = 0; i < 24; i++) {
+                    double ang = (i * Math.PI * 2.0) / 24.0;
+                    spawnDust(w, c.getX() + Math.cos(ang) * 4.5, c.getY(), c.getZ() + Math.sin(ang) * 4.5, 255, 70, 10, 1.7f);
+                    spawnDust(w, c.getX() + Math.cos(ang) * 2.4, c.getY() + 0.3, c.getZ() + Math.sin(ang) * 2.4, 40, 10, 10, 1.4f);
                 }
-                w.spawnParticle(Particle.SOUL_FIRE_FLAME, c, 20, 1.5, 0.3, 1.5, 0.08);
-                XSound.ENTITY_BLAZE_SHOOT.record().withPitch(0.55f).soundPlayer().atLocation(c).play();
-                for (Entity e : w.getNearbyEntities(c, 5.0, 3.0, 5.0)) {
+                w.spawnParticle(Particle.SOUL_FIRE_FLAME, c, 32, 2.0, 0.4, 2.0, 0.1);
+                XSound.ENTITY_BLAZE_SHOOT.record().withVolume(1.0f).withPitch(0.55f).soundPlayer().atLocation(c).play();
+                int hitCount = 1;
+                for (Entity e : w.getNearbyEntities(c, 7.0, 3.5, 7.0)) {
                     if (EntityUtil.filterEntity(player, e) || e == target) continue;
                     LivingEntity nearby = (LivingEntity) e;
-                    DamageManager.damage(nearby, player, 8.0);
-                    nearby.setFireTicks(60);
+                    DamageManager.damage(nearby, player, 14.0);
+                    nearby.setFireTicks(80);
+                    applyEffect(nearby, XPotion.WITHER, 60, 1);
+                    hitCount++;
                 }
+                healPlayer(player, Math.min(10.0, hitCount * 3.0));
             }
         }
     }
@@ -291,13 +454,19 @@ public final class MythicArmorSetManager implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         UUID id = event.getPlayer().getUniqueId();
         REI_BLOCK_CD.remove(id);
+        REI_ABSORB_CD.remove(id);
         DANTE_BURST_CD.remove(id);
         VERGIL_HIT_COUNT.remove(id);
+        VERGIL_PARRY_CD.remove(id);
         ORNSTEIN_LIGHTNING_CD.remove(id);
         ORNSTEIN_GUTS_CD.remove(id);
         SAURON_SLAM_CD.remove(id);
+        SAURON_TERROR_CD.remove(id);
     }
 
+    /**
+     * Full, eye-pleasing geometric auras strictly behind the back or at boot level (100% clear first-person view!).
+     */
     private static void spawnSetAura(Player player, String setId) {
         World w = player.getWorld();
         Location base = player.getLocation();
@@ -310,76 +479,172 @@ public final class MythicArmorSetManager implements Listener {
         double fwdZ = Math.cos(yawRad);
         double rightX = -fwdZ;
         double rightZ = fwdX;
-        double a = tickStep * 0.32;
+
+        // Anchor cleanly behind shoulders (never in front of eyes)
+        double bx = x - fwdX * 0.58;
+        double bz = z - fwdZ * 0.58;
+        double a = tickStep * 0.16;
 
         switch (setId) {
-            case "ARMOR_REI": {
-                // Pulsing golden-orange octagonal A.T. Field panels at boot/waist level
-                double r = 1.05 + Math.sin(a * 0.8) * 0.08;
-                int offset = tickStep % 2;
-                for (int i = 0; i < 4; i++) {
-                    double ang = a * 0.28 + ((i * 2 + offset) * Math.PI * 2.0 / 8.0);
-                    spawnDust(w, x + Math.cos(ang) * r, y + 0.14, z + Math.sin(ang) * r, 255, 165, 28, 0.95f);
-                }
-                double bx = x - fwdX * 0.52;
-                double bz = z - fwdZ * 0.52;
-                spawnDust(w, bx, y + 1.15, bz, 220, 245, 255, 0.85f);
-                break;
-            }
             case "ARMOR_DANTE": {
-                // Blazing Devil Trigger crimson-obsidian wings behind back
-                double bx = x - fwdX * 0.50;
-                double bz = z - fwdZ * 0.50;
-                double flap = Math.sin(a * 1.15) * 0.14;
-                int seg = tickStep % 2;
+                // Full 14-point arched Crimson-Obsidian Devil Trigger Wings behind both shoulders!
+                double flap = Math.sin(a * 1.2) * 0.12;
+                double[][] wingPts = {
+                        // Upper sweeping bone arch (span, height, backPull)
+                        {0.28, 1.32, 0.05}, {0.55, 1.56, 0.14}, {0.88, 1.76, 0.25}, {1.22, 1.88, 0.38}, {1.50, 1.80, 0.48},
+                        // Mid crimson feathers
+                        {0.68, 1.32, 0.20}, {1.05, 1.46, 0.34}, {1.35, 1.42, 0.44},
+                        // Lower obsidian membrane tips
+                        {0.52, 1.02, 0.18}, {0.85, 1.08, 0.28}, {1.12, 1.00, 0.38}
+                };
                 for (int side = -1; side <= 1; side += 2) {
-                    double t = (seg == 0) ? 0.62 : 1.08;
-                    double lift = (seg == 0) ? (0.30 + flap) : (0.66 + flap * 1.4);
-                    double wx = bx + rightX * (side * t) - fwdX * (t * 0.30);
-                    double wz = bz + rightZ * (side * t) - fwdZ * (t * 0.30);
-                    spawnDust(w, wx, y + 1.05 + lift, wz, 240, 22, 42, 1.0f);
-                    spawnDust(w, wx, y + 0.82 + lift * 0.65, wz, 30, 6, 15, 0.9f);
+                    for (int p = 0; p < wingPts.length; p++) {
+                        double span = wingPts[p][0];
+                        double lift = wingPts[p][1] + (flap * span);
+                        double pull = wingPts[p][2];
+                        double wx = bx + rightX * (side * span) - fwdX * pull;
+                        double wz = bz + rightZ * (side * span) - fwdZ * pull;
+                        if (p < 5) {
+                            // Blazing crimson-scarlet wing bone
+                            spawnDust(w, wx, y + lift, wz, 245, 22, 42, 1.1f);
+                        } else if (p < 8) {
+                            // Bright molten-orange inner flare
+                            spawnDust(w, wx, y + lift, wz, 255, 75, 20, 0.95f);
+                        } else {
+                            // Dark obsidian-crimson membrane edge
+                            spawnDust(w, wx, y + lift, wz, 65, 8, 22, 1.0f);
+                        }
+                    }
+                }
+                // Subtle rising hellfire embers at boot ring
+                double fx = Math.cos(a * 2.2) * 0.72;
+                double fz = Math.sin(a * 2.2) * 0.72;
+                w.spawnParticle(Particle.FLAME, x + fx, y + 0.1, z + fz, 1, 0.02, 0.02, 0.02, 0.01);
+                w.spawnParticle(Particle.FLAME, x - fx, y + 0.1, z - fz, 1, 0.02, 0.02, 0.02, 0.01);
+                break;
+            }
+
+            case "ARMOR_REI": {
+                // 1) Floating vertical Concentric Golden-Orange A.T. Field Octagon Crest cleanly behind back!
+                double pulse = 1.0 + Math.sin(a * 1.4) * 0.06;
+                double outerR = 0.88 * pulse;
+                double innerR = 0.50 * pulse;
+                double cy = y + 1.25;
+                for (int i = 0; i < 8; i++) {
+                    double ang = a * 0.35 + (i * Math.PI * 2.0 / 8.0);
+                    double ca = Math.cos(ang);
+                    double sa = Math.sin(ang);
+                    // Outer golden-amber octagon vertices & midpoints
+                    spawnDust(w, bx + rightX * (ca * outerR), cy + sa * outerR, bz + rightZ * (ca * outerR), 255, 165, 22, 1.05f);
+                    // Inner bright solar-orange octagon
+                    spawnDust(w, bx + rightX * (ca * innerR), cy + sa * innerR, bz + rightZ * (ca * innerR), 255, 95, 15, 0.9f);
+                }
+                // 2) Full 8-point rotating floor A.T. Field octagon at boots
+                for (int i = 0; i < 8; i++) {
+                    double ang = -a * 0.4 + (i * Math.PI * 2.0 / 8.0);
+                    spawnDust(w, x + Math.cos(ang) * 1.05, y + 0.08, z + Math.sin(ang) * 1.05, 255, 185, 45, 0.95f);
                 }
                 break;
             }
+
             case "ARMOR_VERGIL": {
-                // Ice-cyan Yamato crest at feet + spectral cloak shimmer behind back
-                for (int i = 0; i < 3; i++) {
-                    double ang = a + (i * Math.PI * 2.0 / 3.0);
-                    spawnDust(w, x + Math.cos(ang) * 1.02, y + 0.1, z + Math.sin(ang) * 1.02, 0, 229, 255, 0.9f);
+                // 1) 4 Floating Spectral Cyan Mirage Blades fanned in a clean halo-arc behind shoulders!
+                double hover = Math.sin(a * 1.5) * 0.08;
+                double[] bladeAngles = {-1.05, -0.42, 0.42, 1.05};
+                for (int b = 0; b < bladeAngles.length; b++) {
+                    double ang = bladeAngles[b];
+                    double span = Math.sin(ang) * 1.15;
+                    double lift = 1.38 + Math.cos(ang) * 0.55 + ((b % 2 == 0) ? hover : -hover);
+                    double wx = bx + rightX * span - fwdX * 0.12;
+                    double wz = bz + rightZ * span - fwdZ * 0.12;
+                    // Render each vertical spectral blade (tip, core, hilt)
+                    spawnDust(w, wx, y + lift + 0.24, wz, 140, 248, 255, 0.95f);
+                    spawnDust(w, wx, y + lift, wz, 0, 215, 255, 1.15f);
+                    spawnDust(w, wx, y + lift - 0.22, wz, 25, 95, 225, 0.95f);
                 }
-                double bx = x - fwdX * 0.55;
-                double bz = z - fwdZ * 0.55;
-                w.spawnParticle(Particle.SOUL_FIRE_FLAME, bx, y + 1.1, bz, 1, 0.25, 0.25, 0.25, 0.005);
+                // 2) Rotating 6-point Ice-Cyan Yamato Star Floor Sigil
+                for (int i = 0; i < 6; i++) {
+                    double ang = a * 0.8 + (i * Math.PI * 2.0 / 6.0);
+                    spawnDust(w, x + Math.cos(ang) * 1.05, y + 0.08, z + Math.sin(ang) * 1.05, 0, 229, 255, 0.95f);
+                }
+                if (tickStep % 2 == 0) {
+                    w.spawnParticle(Particle.SOUL_FIRE_FLAME, bx, y + 1.15, bz, 1, 0.3, 0.25, 0.3, 0.005);
+                }
                 break;
             }
+
             case "ARMOR_ORNSTEIN": {
-                // Golden Dragonslayer lightning double-coil at boots
-                double h = ((tickStep % 10) / 10.0) * 0.9;
-                double r = 0.95 - (h * 0.18);
-                spawnDust(w, x + Math.cos(a * 1.6) * r, y + 0.1 + h, z + Math.sin(a * 1.6) * r, 255, 195, 35, 0.95f);
-                spawnDust(w, x - Math.cos(a * 1.6) * r, y + 0.1 + h, z - Math.sin(a * 1.6) * r, 255, 240, 145, 0.85f);
-                w.spawnParticle(Particle.ELECTRIC_SPARK, x - fwdX * 0.45, y + 1.15, z - fwdZ * 0.45, 2, 0.2, 0.25, 0.2, 0.02);
-                break;
-            }
-            case "ARMOR_SAURON": {
-                // Volcanic Mordor obsidian-fire floor ring + blazing Eye embers behind shoulders
-                for (int i = 0; i < 3; i++) {
-                    double ang = a * 0.8 + (i * Math.PI * 2.0 / 3.0);
-                    spawnDust(w, x + Math.cos(ang) * 1.05, y + 0.08, z + Math.sin(ang) * 1.05, 255, 72, 10, 1.0f);
+                // 1) Radiant Golden Dragonslayer Lightning Arcs behind both shoulders!
+                double[][] arcPts = {
+                        {0.35, 1.28, 0.08}, {0.68, 1.52, 0.18}, {1.02, 1.70, 0.28}, {1.34, 1.62, 0.38},
+                        {0.75, 1.22, 0.22}, {1.12, 1.32, 0.34}
+                };
+                for (int side = -1; side <= 1; side += 2) {
+                    for (int p = 0; p < arcPts.length; p++) {
+                        double jitter = ((tickStep + p) % 2 == 0 ? 0.04 : -0.04);
+                        double wx = bx + rightX * (side * arcPts[p][0]) - fwdX * arcPts[p][2];
+                        double wz = bz + rightZ * (side * arcPts[p][0]) - fwdZ * arcPts[p][2];
+                        if (p % 2 == 0) {
+                            spawnDust(w, wx, y + arcPts[p][1] + jitter, wz, 255, 205, 30, 1.1f);
+                        } else {
+                            spawnDust(w, wx, y + arcPts[p][1] - jitter, wz, 255, 245, 175, 0.95f);
+                        }
+                    }
                 }
-                double bx = x - fwdX * 0.55;
-                double bz = z - fwdZ * 0.55;
-                spawnDust(w, bx, y + 1.35, bz, 255, 110, 10, 1.15f);
-                w.spawnParticle(Particle.SMOKE, bx, y + 1.15, bz, 2, 0.22, 0.22, 0.22, 0.01);
+                // 2) Twin ascending Golden Lightning Helices around boots/legs
+                for (int k = 0; k < 4; k++) {
+                    double t = ((tickStep * 0.08) + k * 0.25) % 1.0;
+                    double h = t * 1.15;
+                    double ang = a * 2.4 + (t * Math.PI * 2.0);
+                    double r = 0.98 - (t * 0.25);
+                    spawnDust(w, x + Math.cos(ang) * r, y + 0.08 + h, z + Math.sin(ang) * r, 255, 195, 25, 0.95f);
+                    spawnDust(w, x - Math.cos(ang) * r, y + 0.08 + h, z - Math.sin(ang) * r, 255, 240, 140, 0.85f);
+                }
+                if (tickStep % 2 == 0) {
+                    w.spawnParticle(Particle.ELECTRIC_SPARK, bx, y + 1.35, bz, 3, 0.55, 0.3, 0.55, 0.03);
+                }
                 break;
             }
+
+            case "ARMOR_SAURON": {
+                // 1) Blazing Flaming Eye of Sauron hovering cleanly behind upper back!
+                double ey = y + 1.52;
+                double ex = x - fwdX * 0.68;
+                double ez = z - fwdZ * 0.68;
+                // Almond fiery orange-gold eye outline (12 points)
+                for (int i = 0; i < 12; i++) {
+                    double ang = (i * Math.PI * 2.0) / 12.0;
+                    double ox = Math.cos(ang) * 0.72;
+                    double oy = Math.sin(ang) * 0.36;
+                    spawnDust(w, ex + rightX * ox, ey + oy, ez + rightZ * ox, 255, 90, 10, 1.15f);
+                }
+                // Blazing golden inner iris + vertical black-crimson slit pupil
+                for (int s = -2; s <= 2; s++) {
+                    spawnDust(w, ex, ey + (s * 0.12), ez, 18, 5, 8, 1.1f);
+                }
+                spawnDust(w, ex + rightX * 0.22, ey, ez + rightZ * 0.22, 255, 185, 20, 1.05f);
+                spawnDust(w, ex - rightX * 0.22, ey, ez - rightZ * 0.22, 255, 185, 20, 1.05f);
+
+                // 2) Rotating Molten Mordor Obsidian-Fire Ring at boots
+                for (int i = 0; i < 8; i++) {
+                    double ang = a * 0.9 + (i * Math.PI * 2.0 / 8.0);
+                    int rCol = (i % 2 == 0) ? 255 : 55;
+                    int gCol = (i % 2 == 0) ? 65 : 10;
+                    int bCol = (i % 2 == 0) ? 8 : 12;
+                    spawnDust(w, x + Math.cos(ang) * 1.08, y + 0.08, z + Math.sin(ang) * 1.08, rCol, gCol, bCol, 1.05f);
+                }
+                if (tickStep % 2 == 0) {
+                    w.spawnParticle(Particle.SMOKE, ex, ey - 0.25, ez, 2, 0.35, 0.2, 0.35, 0.01);
+                }
+                break;
+            }
+
             default:
                 break;
         }
     }
 
     private static void spawnDust(World world, double x, double y, double z, int r, int g, int b, float size) {
-        world.spawnParticle(Particle.DUST, x, y, z, 1, 0.02, 0.02, 0.02, 0, new Particle.DustOptions(Color.fromRGB(r, g, b), size));
+        world.spawnParticle(Particle.DUST, x, y, z, 1, 0.01, 0.01, 0.01, 0, new Particle.DustOptions(Color.fromRGB(r, g, b), size));
     }
 }

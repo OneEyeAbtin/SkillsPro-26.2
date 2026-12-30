@@ -15,6 +15,7 @@ import org.skills.gui.GUIParser;
 import org.skills.gui.InteractiveGUI;
 import org.skills.main.locale.MessageHandler;
 import org.skills.main.locale.SkillsLang;
+import org.skills.managers.MythicArmorSetManager;
 import org.skills.services.manager.ServiceHandler;
 import org.skills.utils.MathUtils;
 import org.skills.utils.SkillsItemTag;
@@ -185,7 +186,9 @@ public class CommandShop extends SkillsCommand {
     }
 
     private static ItemStack buildShopItem(ItemStack item, ConfigurationSection section) {
-        return SkillsItemTag.set(item, section.getString("skills-item-type"));
+        ItemStack tagged = SkillsItemTag.set(item, section.getString("skills-item-type"));
+        MythicArmorSetManager.applyTrimIfMissing(tagged);
+        return tagged;
     }
 
     @Override

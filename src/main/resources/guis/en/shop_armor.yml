@@ -1,4 +1,4 @@
-title: "&8✦ &5&lElite 5 Endgame Vault &8(2/2) ✦"
+title: "&8✦ &5&lElite Vault &8(2/2)"
 rows: 6
 sound: ITEM_ARMOR_EQUIP_NETHERITE
 
@@ -36,7 +36,7 @@ options:
       - "&3Elite Set: &bVergil &8(1/4)"
       - "&7Protection V • Unbreakable • +2 Max HP"
       - "&b✦ 4-Pc Bonus: &fTrue Motivation"
-      - "&7  Speed I + Free Phantom Blade every 4th hit"
+      - "&7  Speed II • +20% Crit • 3rd-Hit Mirage • Parry"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_DIAMOND
@@ -53,7 +53,7 @@ options:
       - "&3Elite Set: &bVergil &8(2/4)"
       - "&7Protection V • Unbreakable • +4 Max HP"
       - "&b✦ 4-Pc Bonus: &fTrue Motivation"
-      - "&7  Speed I + Free Phantom Blade every 4th hit"
+      - "&7  Speed II • +20% Crit • 3rd-Hit Mirage • Parry"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_DIAMOND
@@ -70,7 +70,7 @@ options:
       - "&3Elite Set: &bVergil &8(3/4)"
       - "&7Protection V • Unbreakable • +2 Max HP"
       - "&b✦ 4-Pc Bonus: &fTrue Motivation"
-      - "&7  Speed I + Free Phantom Blade every 4th hit"
+      - "&7  Speed II • +20% Crit • 3rd-Hit Mirage • Parry"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_DIAMOND
@@ -87,7 +87,7 @@ options:
       - "&3Elite Set: &bVergil &8(4/4)"
       - "&7Protection V • Feather Falling IV • +2 Max HP"
       - "&b✦ 4-Pc Bonus: &fTrue Motivation"
-      - "&7  Speed I + Free Phantom Blade every 4th hit"
+      - "&7  Speed II • +20% Crit • 3rd-Hit Mirage • Parry"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_DIAMOND
@@ -124,7 +124,7 @@ options:
       - "&4Elite Set: &cDante &8(1/4)"
       - "&7Protection V • Fire Prot IV • +2 Max HP"
       - "&c✦ 4-Pc Bonus: &fDevil Trigger"
-      - "&7  Demon Wings + Regen I + Sin Burst <30% HP"
+      - "&7  DT Wings • Regen II • 15% Lifesteal • Sin Nova"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_NETHERITE
@@ -141,7 +141,7 @@ options:
       - "&4Elite Set: &cDante &8(2/4)"
       - "&7Protection V • Fire Prot IV • +4 Max HP"
       - "&c✦ 4-Pc Bonus: &fDevil Trigger"
-      - "&7  Demon Wings + Regen I + Sin Burst <30% HP"
+      - "&7  DT Wings • Regen II • 15% Lifesteal • Sin Nova"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_NETHERITE
@@ -158,7 +158,7 @@ options:
       - "&4Elite Set: &cDante &8(3/4)"
       - "&7Protection V • Fire Prot IV • +2 Max HP"
       - "&c✦ 4-Pc Bonus: &fDevil Trigger"
-      - "&7  Demon Wings + Regen I + Sin Burst <30% HP"
+      - "&7  DT Wings • Regen II • 15% Lifesteal • Sin Nova"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_NETHERITE
@@ -175,7 +175,7 @@ options:
       - "&4Elite Set: &cDante &8(4/4)"
       - "&7Protection V • Feather Falling IV • +2 Max HP"
       - "&c✦ 4-Pc Bonus: &fDevil Trigger"
-      - "&7  Demon Wings + Regen I + Sin Burst <30% HP"
+      - "&7  DT Wings • Regen II • 15% Lifesteal • Sin Nova"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_NETHERITE
@@ -212,7 +212,7 @@ options:
       - "&fElite Set: &bRei Ayanami &8(1/4 • Iron Base)"
       - "&7Protection V • Endgame Armor/Toughness • +2 HP"
       - "&6✦ 4-Pc Bonus: &fA.T. Field Matrix"
-      - "&7  Octagonal A.T. Aura + Nullify 1 hit every 10s"
+      - "&7  A.T. Octagon • Nullify+Reflect (8s) • Absorb II"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_IRON
@@ -229,7 +229,7 @@ options:
       - "&fElite Set: &bRei Ayanami &8(2/4 • Iron Base)"
       - "&7Protection V • Endgame Armor/Toughness • +4 HP"
       - "&6✦ 4-Pc Bonus: &fA.T. Field Matrix"
-      - "&7  Octagonal A.T. Aura + Nullify 1 hit every 10s"
+      - "&7  A.T. Octagon • Nullify+Reflect (8s) • Absorb II"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_IRON
@@ -246,7 +246,7 @@ options:
       - "&fElite Set: &bRei Ayanami &8(3/4 • Iron Base)"
       - "&7Protection V • Endgame Armor/Toughness • +2 HP"
       - "&6✦ 4-Pc Bonus: &fA.T. Field Matrix"
-      - "&7  Octagonal A.T. Aura + Nullify 1 hit every 10s"
+      - "&7  A.T. Octagon • Nullify+Reflect (8s) • Absorb II"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_IRON
@@ -263,7 +263,7 @@ options:
       - "&fElite Set: &bRei Ayanami &8(4/4 • Iron Base)"
       - "&7Protection V • Depth Strider III • +2 HP"
       - "&6✦ 4-Pc Bonus: &fA.T. Field Matrix"
-      - "&7  Octagonal A.T. Aura + Nullify 1 hit every 10s"
+      - "&7  A.T. Octagon • Nullify+Reflect (8s) • Absorb II"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_IRON
@@ -300,7 +300,7 @@ options:
       - "&6Elite Set: &eOrnstein &8(1/4 • Gold Base)"
       - "&7Protection V • Endgame Armor/Toughness • +2 HP"
       - "&e✦ 4-Pc Bonus: &fDragonslayer's Grace"
-      - "&7  Lightning Aura + Bonus Shock + Cheat Death (60s)"
+      - "&7  Speed II • Chain Lightning • Cheat Death (45s)"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_GOLD
@@ -317,7 +317,7 @@ options:
       - "&6Elite Set: &eOrnstein &8(2/4 • Gold Base)"
       - "&7Protection V • Endgame Armor/Toughness • +4 HP"
       - "&e✦ 4-Pc Bonus: &fDragonslayer's Grace"
-      - "&7  Lightning Aura + Bonus Shock + Cheat Death (60s)"
+      - "&7  Speed II • Chain Lightning • Cheat Death (45s)"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_GOLD
@@ -334,7 +334,7 @@ options:
       - "&6Elite Set: &eOrnstein &8(3/4 • Gold Base)"
       - "&7Protection V • Endgame Armor/Toughness • +2 HP"
       - "&e✦ 4-Pc Bonus: &fDragonslayer's Grace"
-      - "&7  Lightning Aura + Bonus Shock + Cheat Death (60s)"
+      - "&7  Speed II • Chain Lightning • Cheat Death (45s)"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_GOLD
@@ -351,7 +351,7 @@ options:
       - "&6Elite Set: &eOrnstein &8(4/4 • Gold Base)"
       - "&7Protection V • Feather Falling IV • +2 HP"
       - "&e✦ 4-Pc Bonus: &fDragonslayer's Grace"
-      - "&7  Lightning Aura + Bonus Shock + Cheat Death (60s)"
+      - "&7  Speed II • Chain Lightning • Cheat Death (45s)"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_GOLD
@@ -388,7 +388,7 @@ options:
       - "&4Elite Set: &cSauron &8(1/4)"
       - "&7Protection V • Fire Prot IV • +3 Max HP"
       - "&c✦ 4-Pc Bonus: &fOne Ring Dominion"
-      - "&7  100% Fall Immunity + Shadow-Flame Mace Slams"
+      - "&7  No Fall • Shadow-Flame Heal Slams • Terror"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_NETHERITE
@@ -405,7 +405,7 @@ options:
       - "&4Elite Set: &cSauron &8(2/4)"
       - "&7Protection V • Fire Prot IV • +5 Max HP"
       - "&c✦ 4-Pc Bonus: &fOne Ring Dominion"
-      - "&7  100% Fall Immunity + Shadow-Flame Mace Slams"
+      - "&7  No Fall • Shadow-Flame Heal Slams • Terror"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_NETHERITE
@@ -422,7 +422,7 @@ options:
       - "&4Elite Set: &cSauron &8(3/4)"
       - "&7Protection V • Fire Prot IV • +3 Max HP"
       - "&c✦ 4-Pc Bonus: &fOne Ring Dominion"
-      - "&7  100% Fall Immunity + Shadow-Flame Mace Slams"
+      - "&7  No Fall • Shadow-Flame Heal Slams • Terror"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_NETHERITE
@@ -439,7 +439,7 @@ options:
       - "&4Elite Set: &cSauron &8(4/4)"
       - "&7Protection V • Feather Falling IV • +3 Max HP"
       - "&c✦ 4-Pc Bonus: &fOne Ring Dominion"
-      - "&7  100% Fall Immunity + Shadow-Flame Mace Slams"
+      - "&7  No Fall • Shadow-Flame Heal Slams • Terror"
       - ""
       - "&3Cost&8: &e1,500 Souls"
     sound: ITEM_ARMOR_EQUIP_NETHERITE

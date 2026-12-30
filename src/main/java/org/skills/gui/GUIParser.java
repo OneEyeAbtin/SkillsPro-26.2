@@ -14,6 +14,7 @@ import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.skills.main.locale.MessageHandler;
+import org.skills.managers.MythicArmorSetManager;
 import org.skills.services.manager.ServiceHandler;
 
 import java.util.ArrayList;
@@ -35,6 +36,7 @@ public class GUIParser {
             section.getValues(true).forEach((k, v) -> MessageHandler.sendConsolePluginMessage("&6" + k + "&8: &e" + (v instanceof ConfigurationSection ? "" : v)));
             return null;
         }
+        MythicArmorSetManager.applyTrimIfMissing(item);
         return item;
     }
 
