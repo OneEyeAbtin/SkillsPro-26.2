@@ -41,7 +41,14 @@ public class ReiPassive extends Ability {
     private static final Cache<UUID, Long> LAST_HIT = CacheBuilder.newBuilder()
             .expireAfterWrite(450, TimeUnit.MILLISECONDS).build();
 
+    public static boolean isReiClass(Player player) {
+        if (player == null) return false;
+        SkilledPlayer info = SkilledPlayer.getSkilledPlayer(player);
+        return info != null && "Rei".equalsIgnoreCase(info.getSkillName());
+    }
+
     public static double getSyncProgress(Player player) {
+        if (!isReiClass(player)) return 0.0;
         BossBar bar = SYNC_BARS.get(player.getUniqueId());
         return bar == null ? 0.0 : bar.getProgress();
     }
@@ -54,9 +61,9 @@ public class ReiPassive extends Ability {
     public static double getSyncDamageMultiplier(Player player) {
         double p = getSyncProgress(player);
         double lf = getLevelFactor(player);
-        if (p >= 0.90) return 1.12 + (0.08 * lf); // 90-100% Berserk Sync: +12% -> +20% + unlocks Longinus Helix 2nd-Hit!
-        if (p >= 0.60) return 1.07 + (0.05 * lf); // +7% -> +12%
-        if (p >= 0.30) return 1.03 + (0.03 * lf); // +3% -> +6%
+        if (p >= 0.90) return 1.16 + (0.08 * lf); // 90-100% Berserk Sync: +16% -> +24% + unlocks Longinus Twin-Helix 2nd-Hit!
+        if (p >= 0.60) return 1.10 + (0.06 * lf); // +10% -> +16%
+        if (p >= 0.30) return 1.05 + (0.04 * lf); // +5% -> +9%
         return 1.0;
     }
 
@@ -71,6 +78,10 @@ public class ReiPassive extends Ability {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 BossBar bar = SYNC_BARS.get(player.getUniqueId());
                 if (bar == null) continue;
+                if (!isReiClass(player)) {
+                    removeSyncMeter(player.getUniqueId());
+                    continue;
+                }
 
                 double p = bar.getProgress();
                 if (player.isInWater()) {
@@ -131,7 +142,11 @@ public class ReiPassive extends Ability {
     }
 
     public static void addSync(Player player, double amount) {
-        if (amount == 0) return;
+        if (player == null || amount == 0) return;
+        if (!isReiClass(player)) {
+            removeSyncMeter(player.getUniqueId());
+            return;
+        }
         BossBar bar = SYNC_BARS.get(player.getUniqueId());
         if (bar == null) {
             bar = Bukkit.createBossBar(MessageHandler.colorize("&fSync Ratio&8: &b0%"), BarColor.WHITE, BarStyle.SEGMENTED_10);

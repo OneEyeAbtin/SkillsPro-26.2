@@ -59,7 +59,14 @@ public class VergilPassive extends Ability {
         return 0;
     }
 
+    public static boolean isVergilClass(Player player) {
+        if (player == null) return false;
+        SkilledPlayer info = SkilledPlayer.getSkilledPlayer(player);
+        return info != null && "Vergil".equalsIgnoreCase(info.getSkillName());
+    }
+
     public static int getMotivationLevel(Player player) {
+        if (!isVergilClass(player)) return -1;
         BossBar bossBar = MOTIVATION_LEVELS.get(player.getUniqueId());
         return bossBar == null ? -1 : getMotivationLevelFromProgress(bossBar.getProgress());
     }
@@ -95,6 +102,10 @@ public class VergilPassive extends Ability {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 BossBar bar = MOTIVATION_LEVELS.get(player.getUniqueId());
                 if (bar == null) continue;
+                if (!isVergilClass(player)) {
+                    removeMotivationMeter(player.getUniqueId());
+                    continue;
+                }
 
                 int motivation = getMotivationLevelFromProgress(bar.getProgress());
                 if (motivation >= 3) {
@@ -181,7 +192,11 @@ public class VergilPassive extends Ability {
     }
 
     public static void addMotivation(Player player, double amount) {
-        if (amount == 0) return;
+        if (player == null || amount == 0) return;
+        if (!isVergilClass(player)) {
+            removeMotivationMeter(player.getUniqueId());
+            return;
+        }
 
         BossBar bossBar = MOTIVATION_LEVELS.get(player.getUniqueId());
         if (bossBar == null) {

@@ -42,7 +42,14 @@ public class DragoonPassive extends Ability {
         return player != null && player.getInventory().getItemInMainHand().getType().name().endsWith("_SPEAR");
     }
 
+    public static boolean isDragoonClass(Player player) {
+        if (player == null) return false;
+        SkilledPlayer info = SkilledPlayer.getSkilledPlayer(player);
+        return info != null && "Dragoon".equalsIgnoreCase(info.getSkillName());
+    }
+
     public static int getMomentumStacks(Player player) {
+        if (!isDragoonClass(player)) return 0;
         BossBar bar = MOMENTUM_BARS.get(player.getUniqueId());
         if (bar == null) return 0;
         return (int) Math.min(5, Math.floor(bar.getProgress() * 5.0 + 0.001));
@@ -61,6 +68,10 @@ public class DragoonPassive extends Ability {
 
     public static void addMomentum(Player player, double percentDelta) {
         if (player == null || !player.isOnline()) return;
+        if (!isDragoonClass(player)) {
+            removeBar(player.getUniqueId());
+            return;
+        }
         BossBar bar = MOMENTUM_BARS.computeIfAbsent(player.getUniqueId(), id -> {
             BossBar created = Bukkit.createBossBar(
                     MessageHandler.colorize("&6Momentum&8: &e0&7/5"),
@@ -100,6 +111,10 @@ public class DragoonPassive extends Ability {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 BossBar bar = MOMENTUM_BARS.get(player.getUniqueId());
                 if (bar == null) continue;
+                if (!isDragoonClass(player)) {
+                    removeBar(player.getUniqueId());
+                    continue;
+                }
 
                 // Sprinting with a spear builds gentle momentum
                 if (player.isSprinting() && isSpear(player)) {

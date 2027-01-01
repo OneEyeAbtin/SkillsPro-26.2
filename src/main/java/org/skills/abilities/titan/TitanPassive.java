@@ -64,7 +64,14 @@ public class TitanPassive extends Ability {
         return XMaterial.matchXMaterial(player.getInventory().getItemInMainHand()) == XMaterial.MACE;
     }
 
+    public static boolean isTitanClass(Player player) {
+        if (player == null) return false;
+        SkilledPlayer info = SkilledPlayer.getSkilledPlayer(player);
+        return info != null && "Titan".equalsIgnoreCase(info.getSkillName());
+    }
+
     public static double getWrathProgress(Player player) {
+        if (!isTitanClass(player)) return 0.0;
         BossBar bar = WRATH_BARS.get(player.getUniqueId());
         return bar == null ? 0.0 : bar.getProgress();
     }
@@ -85,6 +92,10 @@ public class TitanPassive extends Ability {
 
     public static void addWrath(Player player, double amount) {
         if (player == null || !player.isOnline() || amount == 0) return;
+        if (!isTitanClass(player)) {
+            removeBar(player.getUniqueId());
+            return;
+        }
         BossBar bar = WRATH_BARS.computeIfAbsent(player.getUniqueId(), id -> {
             BossBar created = Bukkit.createBossBar(
                     MessageHandler.colorize("&4👁 Wrath of Mordor &8| &70%"),
@@ -143,6 +154,10 @@ public class TitanPassive extends Ability {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 BossBar bar = WRATH_BARS.get(player.getUniqueId());
                 if (bar == null) continue;
+                if (!isTitanClass(player)) {
+                    removeBar(player.getUniqueId());
+                    continue;
+                }
 
                 double p = bar.getProgress();
                 if (p >= 0.90) {

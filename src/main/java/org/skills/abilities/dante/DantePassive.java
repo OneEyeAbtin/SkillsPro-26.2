@@ -58,8 +58,14 @@ public class DantePassive extends Ability {
         return info == null ? 0.0 : Math.min(100.0, Math.max(0.0, info.getLevel())) / 100.0;
     }
 
-    public static boolean isMaxStyle(Player player) {
+    public static boolean isDanteClass(Player player) {
         if (player == null) return false;
+        SkilledPlayer info = SkilledPlayer.getSkilledPlayer(player);
+        return info != null && "Dante".equalsIgnoreCase(info.getSkillName());
+    }
+
+    public static boolean isMaxStyle(Player player) {
+        if (!isDanteClass(player)) return false;
         BossBar bar = STYLE_BARS.get(player.getUniqueId());
         return bar != null && bar.getProgress() >= 0.92;
     }
@@ -88,6 +94,10 @@ public class DantePassive extends Ability {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 BossBar bar = STYLE_BARS.get(player.getUniqueId());
                 if (bar == null) continue;
+                if (!isDanteClass(player)) {
+                    removeStyleMeter(player.getUniqueId());
+                    continue;
+                }
 
                 double p = bar.getProgress();
                 if (p >= 0.92) {
@@ -143,7 +153,11 @@ public class DantePassive extends Ability {
     }
 
     public static void addStyle(Player player, double amount) {
-        if (amount == 0) return;
+        if (player == null || amount == 0) return;
+        if (!isDanteClass(player)) {
+            removeStyleMeter(player.getUniqueId());
+            return;
+        }
 
         BossBar bar = STYLE_BARS.get(player.getUniqueId());
         if (bar == null) {

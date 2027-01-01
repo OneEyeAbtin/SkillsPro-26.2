@@ -10,7 +10,9 @@ import org.bukkit.Registry;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -77,19 +79,23 @@ public final class MythicWeaponAuraManager implements Listener {
         String weaponId = resolveWeapon(held);
         if (weaponId == null) return;
 
-        // Only trigger on the 5 Elite Mythic Weapons (and skip weak spam-clicks < 5.0 dmg!)
+        // Strict class check: Elite weapon effects & meters ONLY trigger when playing that matching class!
+        SkilledPlayer sp = SkilledPlayer.getSkilledPlayer(player);
+        if (sp == null || !weaponId.equals("WEAPON_" + sp.getSkillName().toUpperCase(Locale.ENGLISH))) return;
+
+        // Only trigger on the 5 Elite Mythic Weapons (and skip weak spam-clicks < 4.5 dmg!)
         long cdMs;
         switch (weaponId) {
-            case "WEAPON_DANTE":   cdMs = 900L; break;
+            case "WEAPON_DANTE":   cdMs = 650L; break;
             case "WEAPON_VERGIL":  cdMs = 750L; break;
-            case "WEAPON_REI":     cdMs = 750L; break;
-            case "WEAPON_DRAGOON": cdMs = 750L; break;
-            case "WEAPON_TITAN":   cdMs = 950L; break;
+            case "WEAPON_REI":     cdMs = 650L; break;
+            case "WEAPON_DRAGOON": cdMs = 700L; break;
+            case "WEAPON_TITAN":   cdMs = 900L; break;
             default: return;
         }
 
         double hitDmg = event.getDamage();
-        if (hitDmg < 5.0) return;
+        if (hitDmg < 4.5) return;
 
         long now = System.currentTimeMillis();
         Long nextReady = WEAPON_PROC_CD.get(player.getUniqueId());
@@ -112,7 +118,7 @@ public final class MythicWeaponAuraManager implements Listener {
         // Gate the Elite 5 Signature Double-Hit / Secondary-Slash AoE strictly to MAX BossBar Meter!
         if (!isAtMaxEliteMeter(player, weaponId)) return;
 
-        final double secondHitDmg = hitDmg * 0.70;
+        final double secondHitDmg = hitDmg * ("WEAPON_REI".equals(weaponId) ? 0.85 : 0.70);
 
         // Fire the signature Secondary-Hit AoE effect 2 ticks later (bypasses i-frames so it acts as a true 2nd hit!)
         Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> {
@@ -195,24 +201,56 @@ public final class MythicWeaponAuraManager implements Listener {
             }
 
             case "WEAPON_REI": {
-                // Crimson Twin-Helix Spear of Longinus Piercing Beam (6.5m straight through target & behind!)
+                // Revamped Evangelion Longinus Cross-Burst + Twin-Helix Piercing Beam (guaranteed hit on target + 7.5m pierce!)
                 Vector dir = eye.getDirection().normalize();
                 Vector right = dir.clone().crossProduct(new Vector(0, 1, 0));
                 if (right.lengthSquared() < 0.01) right = new Vector(1, 0, 0);
                 right.normalize();
-                Location start = eye.clone().add(dir.clone().multiply(1.0));
-                for (int step = 0; step <= 18; step++) {
-                    double d = step * 0.36;
-                    double swirl = Math.sin(step * 0.7) * 0.45;
+                Location start = eye.clone().add(0, -0.25, 0);
+
+                // 1. Twin-Helix Crimson/Gold Longinus lance beam shooting 7.5m forward
+                for (int step = 1; step <= 22; step++) {
+                    double d = step * 0.34;
+                    double swirl = Math.sin(step * 0.75) * 0.48;
+                    double vSwirl = Math.cos(step * 0.75) * 0.38;
                     Location centerPt = start.clone().add(dir.clone().multiply(d));
-                    spawnDust(w, centerPt.getX() + right.getX() * swirl, centerPt.getY() + Math.cos(step * 0.7) * 0.35, centerPt.getZ() + right.getZ() * swirl, 235, 18, 38, 1.45f);
-                    spawnDust(w, centerPt.getX() - right.getX() * swirl, centerPt.getY() - Math.cos(step * 0.7) * 0.35, centerPt.getZ() - right.getZ() * swirl, 255, 165, 28, 1.2f);
+                    spawnDust(w, centerPt.getX() + right.getX() * swirl, centerPt.getY() + vSwirl, centerPt.getZ() + right.getZ() * swirl, 240, 15, 38, 1.55f);
+                    spawnDust(w, centerPt.getX() - right.getX() * swirl, centerPt.getY() - vSwirl, centerPt.getZ() - right.getZ() * swirl, 255, 175, 25, 1.3f);
                 }
-                XSound.ITEM_TRIDENT_THROW.record().withVolume(0.85f).withPitch(1.45f).soundPlayer().atLocation(start).play();
+
+                // 2. Iconic Evangelion Crimson Cross Pillar + Shattering Golden Octagonal A.T. Field around target!
+                for (int vy = -2; vy <= 7; vy++) {
+                    spawnDust(w, targetLoc.getX(), targetLoc.getY() + vy * 0.42, targetLoc.getZ(), 245, 20, 42, 1.75f);
+                }
+                for (int hx = -4; hx <= 4; hx++) {
+                    spawnDust(w, targetLoc.getX() + right.getX() * (hx * 0.42), targetLoc.getY() + 1.45, targetLoc.getZ() + right.getZ() * (hx * 0.42), 255, 45, 55, 1.65f);
+                }
+                for (int i = 0; i < 8; i++) {
+                    double ang = (i * Math.PI * 2.0) / 8.0;
+                    spawnDust(w, targetLoc.getX() + Math.cos(ang) * 2.2, targetLoc.getY() + 0.1, targetLoc.getZ() + Math.sin(ang) * 2.2, 255, 168, 22, 1.55f);
+                }
+                w.spawnParticle(Particle.END_ROD, targetLoc.clone().add(0, 0.8, 0), 16, 0.6, 1.2, 0.6, 0.06);
+                XSound.ITEM_TRIDENT_THUNDER.record().withVolume(0.55f).withPitch(1.55f).soundPlayer().atLocation(targetLoc).play();
+                XSound.BLOCK_BEACON_DEACTIVATE.record().withVolume(0.85f).withPitch(1.45f).soundPlayer().atLocation(targetLoc).play();
+                player.sendActionBar("§4§l🔱 LONGINUS CROSS PIERCE §8— §6A.T. Field Shatter!");
+
+                // 3. Guaranteed secondary hit on primaryTarget + pierce every mob from 0.5m to 7.5m + 2.8m cross splash!
                 Set<UUID> hit = ConcurrentHashMap.newKeySet();
-                for (double d = 1.5; d <= 6.5; d += 1.25) {
+                if (primaryTarget != null && primaryTarget.isValid() && !primaryTarget.isDead() && !EntityUtil.filterEntity(player, primaryTarget)) {
+                    hit.add(primaryTarget.getUniqueId());
+                    primaryTarget.setNoDamageTicks(0);
+                    DamageManager.damage(primaryTarget, player, dmg);
+                }
+                for (Entity e : w.getNearbyEntities(targetLoc, 2.8, 3.0, 2.8)) {
+                    if (EntityUtil.filterEntity(player, e)) continue;
+                    if (!hit.add(e.getUniqueId())) continue;
+                    LivingEntity le = (LivingEntity) e;
+                    le.setNoDamageTicks(0);
+                    DamageManager.damage(le, player, dmg);
+                }
+                for (double d = 0.6; d <= 7.5; d += 1.1) {
                     Location probe = start.clone().add(dir.clone().multiply(d));
-                    for (Entity e : w.getNearbyEntities(probe, 1.8, 2.0, 1.8)) {
+                    for (Entity e : w.getNearbyEntities(probe, 1.8, 2.2, 1.8)) {
                         if (EntityUtil.filterEntity(player, e)) continue;
                         if (!hit.add(e.getUniqueId())) continue;
                         LivingEntity le = (LivingEntity) e;
@@ -291,6 +329,8 @@ public final class MythicWeaponAuraManager implements Listener {
                     if ("WEAPON_DRAGOON".equals(weaponId)) {
                         stripLunge(player.getInventory().getItemInMainHand());
                         stripLunge(player.getInventory().getItemInOffHand());
+                    } else if (tickStep % 15 == 0 && ("WEAPON_DANTE".equals(weaponId) || "WEAPON_REI".equals(weaponId))) {
+                        refreshBalancedWeaponStats(player.getInventory().getItemInMainHand(), weaponId);
                     }
                     spawnAura(player, weaponId);
                 }
@@ -547,6 +587,57 @@ public final class MythicWeaponAuraManager implements Listener {
         ItemMeta meta = item.getItemMeta();
         if (meta != null && meta.hasEnchant(lunge)) {
             meta.removeEnchant(lunge);
+            item.setItemMeta(meta);
+        }
+    }
+
+    /**
+     * Automatically updates existing players' Rebellion (-2.55 swing speed) and Spear of Longinus (+13.5 dmg, -1.9 speed)
+     * in-place so they don't need to re-buy them from /skill shop after balance updates.
+     */
+    private static void refreshBalancedWeaponStats(ItemStack item, String weaponId) {
+        if (item == null || !item.hasItemMeta()) return;
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return;
+        boolean changed = false;
+
+        if ("WEAPON_DANTE".equals(weaponId)) {
+            var mods = meta.getAttributeModifiers(Attribute.ATTACK_SPEED);
+            boolean needsUpdate = true;
+            if (mods != null && !mods.isEmpty()) {
+                for (AttributeModifier m : mods) {
+                    if (Math.abs(m.getAmount() - (-2.55)) < 0.01) needsUpdate = false;
+                }
+            }
+            if (needsUpdate) {
+                meta.removeAttributeModifier(Attribute.ATTACK_SPEED);
+                meta.addAttributeModifier(Attribute.ATTACK_SPEED,
+                        new AttributeModifier(new NamespacedKey(SkillsPro.get(), "dante_swing_speed"), -2.55,
+                                AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.MAINHAND));
+                changed = true;
+            }
+        } else if ("WEAPON_REI".equals(weaponId)) {
+            var dmgMods = meta.getAttributeModifiers(Attribute.ATTACK_DAMAGE);
+            boolean needsDmg = true;
+            if (dmgMods != null && !dmgMods.isEmpty()) {
+                for (AttributeModifier m : dmgMods) {
+                    if (Math.abs(m.getAmount() - 13.5) < 0.01) needsDmg = false;
+                }
+            }
+            if (needsDmg) {
+                meta.removeAttributeModifier(Attribute.ATTACK_DAMAGE);
+                meta.addAttributeModifier(Attribute.ATTACK_DAMAGE,
+                        new AttributeModifier(new NamespacedKey(SkillsPro.get(), "rei_longinus_dmg"), 13.5,
+                                AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.MAINHAND));
+                meta.removeAttributeModifier(Attribute.ATTACK_SPEED);
+                meta.addAttributeModifier(Attribute.ATTACK_SPEED,
+                        new AttributeModifier(new NamespacedKey(SkillsPro.get(), "rei_longinus_spd"), -1.9,
+                                AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.MAINHAND));
+                changed = true;
+            }
+        }
+
+        if (changed) {
             item.setItemMeta(meta);
         }
     }

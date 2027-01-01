@@ -795,7 +795,7 @@ skills-items:
     - '&7Massive devil greatsword with weighty cleaves.'
     - '&7Charged swings steal 14% HP (cap 1.5♥) & halve CDs.'
     - ''
-    - '&c✦ &f+14.5 Damage &8| &fHeavy Swing (-2.9) &8| &f+0.75 Reach'
+    - '&c✦ &f+14.5 Damage &8| &fGreatsword (-2.55) &8| &f+0.75 Reach'
     - '&c✦ &f+65% Sweep &8| &f+16% Speed &8| &f+4 HP &8| &fUndroppable'
     - '&8&m────────────────────────────'
     enchants:
@@ -811,7 +811,7 @@ skills-items:
         operation: ADD_NUMBER
         slot: HAND
       ATTACK_SPEED:
-        amount: -2.9
+        amount: -2.55
         operation: ADD_NUMBER
         slot: HAND
       ENTITY_INTERACTION_RANGE:
@@ -842,7 +842,7 @@ skills-items:
     - '&7Crimson twin-helix lance that pierces A.T. Fields.'
     - '&7Unlocks -50% Skill Cooldowns for Rei.'
     - ''
-    - '&c✦ &f+11.0 Damage &8| &f+1.25 Block Reach'
+    - '&c✦ &f+13.5 Damage &8| &f+1.25 Block Reach'
     - '&c✦ &f+12% Speed &8| &f+4 Max HP &8| &fUndroppable'
     - '&8&m────────────────────────────'
     enchants:
@@ -853,11 +853,11 @@ skills-items:
       MENDING: 1
     attributes:
       ATTACK_DAMAGE:
-        amount: 11.0
+        amount: 13.5
         operation: ADD_NUMBER
         slot: HAND
       ATTACK_SPEED:
-        amount: -2.0
+        amount: -1.9
         operation: ADD_NUMBER
         slot: HAND
       ENTITY_INTERACTION_RANGE:
