@@ -58,16 +58,22 @@ public class DantePassive extends Ability {
         return info == null ? 0.0 : Math.min(100.0, Math.max(0.0, info.getLevel())) / 100.0;
     }
 
+    public static boolean isMaxStyle(Player player) {
+        if (player == null) return false;
+        BossBar bar = STYLE_BARS.get(player.getUniqueId());
+        return bar != null && bar.getProgress() >= 0.92;
+    }
+
     public static double getStyleDamageMultiplier(Player player) {
         BossBar bar = STYLE_BARS.get(player.getUniqueId());
         if (bar == null) return 1.0;
         double p = bar.getProgress();
         double lf = getLevelFactor(player);
-        if (p >= 0.92) return 1.25 + (0.20 * lf); // SSS: +25% -> +45%
-        if (p >= 0.78) return 1.18 + (0.14 * lf); // SS:  +18% -> +32%
-        if (p >= 0.64) return 1.12 + (0.10 * lf); // S:   +12% -> +22%
-        if (p >= 0.48) return 1.08 + (0.06 * lf); // A:   +8%  -> +14%
-        if (p >= 0.32) return 1.04 + (0.04 * lf); // B:   +4%  -> +8%
+        if (p >= 0.92) return 1.14 + (0.08 * lf); // SSS: +14% -> +22% + unlocks Rebellion Crescent Arc 2nd-Hit!
+        if (p >= 0.78) return 1.10 + (0.06 * lf); // SS:  +10% -> +16%
+        if (p >= 0.64) return 1.07 + (0.05 * lf); // S:   +7%  -> +12%
+        if (p >= 0.48) return 1.05 + (0.03 * lf); // A:   +5%  -> +8%
+        if (p >= 0.32) return 1.02 + (0.02 * lf); // B:   +2%  -> +4%
         return 1.0;
     }
 
@@ -148,8 +154,14 @@ public class DantePassive extends Ability {
         }
 
         if (amount != Integer.MAX_VALUE) {
-            bar.setProgress(Math.min(1.0, Math.max(0.0, bar.getProgress() + (amount / 100.0))));
+            double prev = bar.getProgress();
+            double next = Math.min(1.0, Math.max(0.0, prev + (amount / 100.0)));
+            bar.setProgress(next);
             if (amount > 0) LAST_COMBAT.put(player.getUniqueId(), System.currentTimeMillis());
+            if (next >= 0.92 && prev < 0.92) {
+                com.cryptomorin.xseries.XSound.ENTITY_PLAYER_LEVELUP.record().withVolume(0.75f).withPitch(1.4f).soundPlayer().forPlayers(player).play();
+                player.sendActionBar("§4§l🔥 SSS STYLE REACHED §8— §cRebellion Greatsword Arc 2nd-Hit UNLOCKED!");
+            }
         }
         updateVisual(bar);
     }
@@ -187,7 +199,7 @@ public class DantePassive extends Ability {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     public void onStyleCombat(EntityDamageByEntityEvent event) {
-        if (!commonDamageCheckup(event)) {
+        if (!org.skills.managers.DamageManager.isSkillDamage() && !commonDamageCheckup(event)) {
             Player player = (Player) event.getDamager();
             SkilledPlayer info = checkup(player);
             if (info != null && player.getInventory().getItemInMainHand().getType().name().endsWith("_SWORD")) {
@@ -198,39 +210,17 @@ public class DantePassive extends Ability {
                     double gain = getScaling(info, "gain");
                     if (gain <= 0) gain = 9.0;
                     addStyle(player, gain);
-                    // Practical S / SS / SSS bonus: visible Energy refund + visible Ebony & Ivory twin ricochet shots at S+!
+                    // Practical S / SS / SSS Energy refund (SSS also unlocks Rebellion's Crescent Arc 2nd-Hit!)
                     BossBar sBar = STYLE_BARS.get(player.getUniqueId());
                     if (sBar != null) {
                         double sp = sBar.getProgress();
                         double lf = getLevelFactor(player);
                         if (sp >= 0.92) {
-                            info.chargeEnergy(4.0 + (3.0 * lf));
-                            if (event.getEntity() instanceof org.bukkit.entity.LivingEntity
-                                    && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < 0.32) {
-                                org.bukkit.entity.LivingEntity target = (org.bukkit.entity.LivingEntity) event.getEntity();
-                                final double shotDmg = 4.0 + (4.0 * lf);
-                                Location start = player.getEyeLocation().add(0, -0.35, 0);
-                                Location end = target.getLocation().add(0, 1.1, 0);
-                                org.bukkit.util.Vector diff = end.toVector().subtract(start.toVector());
-                                for (int s = 1; s <= 10; s++) {
-                                    Location pt = start.clone().add(diff.clone().multiply(s / 10.0));
-                                    pt.getWorld().spawnParticle(org.bukkit.Particle.DUST, pt, 1, 0.02, 0.02, 0.02, 0,
-                                            new org.bukkit.Particle.DustOptions(s % 2 == 0 ? org.bukkit.Color.fromRGB(245, 245, 255) : org.bukkit.Color.fromRGB(35, 25, 35), 1.3f));
-                                }
-                                com.cryptomorin.xseries.XSound.ENTITY_FIREWORK_ROCKET_BLAST.record().withVolume(0.75f).withPitch(1.65f).soundPlayer().atLocation(start).play();
-                                player.sendActionBar("§4§l🔥 SSS RICOCHET §8— §eTwin Shot + Energy Refund!");
-                                Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> {
-                                    if (target.isValid() && !target.isDead()) {
-                                        target.setNoDamageTicks(0);
-                                        org.skills.managers.DamageManager.damage(target, player, shotDmg);
-                                        target.getWorld().spawnParticle(org.bukkit.Particle.FLAME, target.getLocation().add(0, 1.1, 0), 10, 0.3, 0.3, 0.3, 0.05);
-                                    }
-                                }, 2L);
-                            }
+                            info.chargeEnergy(3.0 + (2.0 * lf));
                         } else if (sp >= 0.78) {
-                            info.chargeEnergy(2.5 + (2.0 * lf));
+                            info.chargeEnergy(2.0 + (1.5 * lf));
                         } else if (sp >= 0.64) {
-                            info.chargeEnergy(1.5 + (1.5 * lf));
+                            info.chargeEnergy(1.5 + (1.0 * lf));
                         }
                     }
                     LAST_ATTACK.put(player.getUniqueId(), System.currentTimeMillis());

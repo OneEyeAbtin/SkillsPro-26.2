@@ -54,9 +54,9 @@ public class ReiPassive extends Ability {
     public static double getSyncDamageMultiplier(Player player) {
         double p = getSyncProgress(player);
         double lf = getLevelFactor(player);
-        if (p >= 0.90) return 1.15 + (0.15 * lf); // 90-100% Berserk Sync: +15% -> +30% (balanced!)
-        if (p >= 0.60) return 1.09 + (0.09 * lf); // +9% -> +18%
-        if (p >= 0.30) return 1.04 + (0.05 * lf); // +4% -> +9%
+        if (p >= 0.90) return 1.12 + (0.08 * lf); // 90-100% Berserk Sync: +12% -> +20% + unlocks Longinus Helix 2nd-Hit!
+        if (p >= 0.60) return 1.07 + (0.05 * lf); // +7% -> +12%
+        if (p >= 0.30) return 1.03 + (0.03 * lf); // +3% -> +6%
         return 1.0;
     }
 
@@ -140,8 +140,14 @@ public class ReiPassive extends Ability {
             SYNC_BARS.put(player.getUniqueId(), bar);
         }
         if (amount != Integer.MAX_VALUE) {
-            bar.setProgress(Math.min(1.0, Math.max(0.0, bar.getProgress() + (amount / 100.0))));
+            double prev = bar.getProgress();
+            double next = Math.min(1.0, Math.max(0.0, prev + (amount / 100.0)));
+            bar.setProgress(next);
             if (amount > 0) LAST_COMBAT.put(player.getUniqueId(), System.currentTimeMillis());
+            if (next >= 0.90 && prev < 0.90) {
+                com.cryptomorin.xseries.XSound.BLOCK_BEACON_ACTIVATE.record().withVolume(0.75f).withPitch(1.5f).soundPlayer().forPlayers(player).play();
+                player.sendActionBar("§c§l🔱 BERSERK SYNC MAX §8— §6Longinus Helix Pierce 2nd-Hit UNLOCKED!");
+            }
         }
         updateVisual(bar);
     }
@@ -177,22 +183,12 @@ public class ReiPassive extends Ability {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     public void onCombat(EntityDamageByEntityEvent event) {
-        if (!commonDamageCheckup(event)) {
+        if (!org.skills.managers.DamageManager.isSkillDamage() && !commonDamageCheckup(event)) {
             Player player = (Player) event.getDamager();
             SkilledPlayer info = checkup(player);
             if (info != null && player.getInventory().getItemInMainHand().getType() == Material.TRIDENT) {
-                double sync = getSyncProgress(player);
                 double mult = getSyncDamageMultiplier(player);
                 if (mult > 1.0) event.setDamage(event.getDamage() * mult);
-                // Practical >=90% Berserk Sync bonus: visible A.T. Field piercing burst (balanced 2 -> 5 dmg)!
-                if (sync >= 0.90) {
-                    double bonus = 2.0 + (3.0 * getLevelFactor(player));
-                    event.setDamage(event.getDamage() + bonus);
-                    Location tLoc = event.getEntity().getLocation().add(0, 1.1, 0);
-                    tLoc.getWorld().spawnParticle(org.bukkit.Particle.DUST, tLoc, 8, 0.35, 0.4, 0.35, 0,
-                            new org.bukkit.Particle.DustOptions(org.bukkit.Color.fromRGB(255, 165, 25), 1.35f));
-                    player.sendActionBar("§6§l⬡ BERSERK SYNC PIERCE §8— §c+" + String.format(java.util.Locale.US, "%.1f", bonus) + " Dmg!");
-                }
                 if (LAST_HIT.getIfPresent(player.getUniqueId()) == null) {
                     double gain = getScaling(info, "gain");
                     if (gain <= 0) gain = 6.0;

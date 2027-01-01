@@ -77,9 +77,9 @@ public class TitanPassive extends Ability {
     public static double getWrathDamageMultiplier(Player player) {
         double p = getWrathProgress(player);
         double lf = getLevelFactor(player);
-        if (p >= 0.90) return 1.25 + (0.20 * lf); // Eye of Sauron: +25% -> +45%
-        if (p >= 0.60) return 1.15 + (0.12 * lf); // Mordor's Fury: +15% -> +27%
-        if (p >= 0.30) return 1.08 + (0.07 * lf); // Smoldering:    +8%  -> +15%
+        if (p >= 0.90) return 1.14 + (0.08 * lf); // Eye of Sauron: +14% -> +22% + unlocks Grond Volcanic Quake 2nd-Hit!
+        if (p >= 0.60) return 1.08 + (0.06 * lf); // Mordor's Fury: +8%  -> +14%
+        if (p >= 0.30) return 1.04 + (0.04 * lf); // Smoldering:    +4%  -> +8%
         return 1.0;
     }
 
@@ -101,7 +101,7 @@ public class TitanPassive extends Ability {
             if (amount > 0) LAST_COMBAT.put(player.getUniqueId(), System.currentTimeMillis());
             if (next >= 0.90 && prev < 0.90) {
                 XSound.ENTITY_WITHER_SPAWN.record().withVolume(0.55f).withPitch(0.75f).soundPlayer().forPlayers(player).play();
-                player.sendActionBar("§4§l👁 EYE OF SAURON AWAKENED §8— §c+35% DMG, 1.5× Shockwaves & Wither!");
+                player.sendActionBar("§4§l👁 EYE OF SAURON AWAKENED §8— §cGrond Volcanic Quake 2nd-Hit UNLOCKED!");
             }
         }
         updateVisual(bar);
@@ -112,13 +112,13 @@ public class TitanPassive extends Ability {
         int pct = (int) Math.round(p * 100.0);
         if (p >= 0.90) {
             bar.setColor(BarColor.RED);
-            bar.setTitle(MessageHandler.colorize("&4&l👁 EYE OF SAURON &8| &c&l" + pct + "% &8(&6+35% DMG • 1.5× Slam&8)"));
+            bar.setTitle(MessageHandler.colorize("&4&l👁 EYE OF SAURON &8| &c&l" + pct + "% &8(&6+22% DMG • Quake 2nd-Hit&8)"));
         } else if (p >= 0.60) {
             bar.setColor(BarColor.YELLOW);
-            bar.setTitle(MessageHandler.colorize("&c&lMordor's Fury &8| &6" + pct + "% &8(&e+22% DMG • Res I&8)"));
+            bar.setTitle(MessageHandler.colorize("&c&lMordor's Fury &8| &6" + pct + "% &8(&e+14% DMG • Res I&8)"));
         } else if (p >= 0.30) {
             bar.setColor(BarColor.PURPLE);
-            bar.setTitle(MessageHandler.colorize("&6Smoldering Wrath &8| &f" + pct + "% &8(&7+12% DMG • -15% Taken&8)"));
+            bar.setTitle(MessageHandler.colorize("&6Smoldering Wrath &8| &f" + pct + "% &8(&7+8% DMG • -15% Taken&8)"));
         } else {
             bar.setColor(BarColor.WHITE);
             bar.setTitle(MessageHandler.colorize("&7Wrath of Mordor &8| &f" + pct + "%"));
@@ -203,6 +203,7 @@ public class TitanPassive extends Ability {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     public void onMaceStrike(EntityDamageByEntityEvent event) {
+        if (DamageManager.isSkillDamage()) return;
         if (!(event.getDamager() instanceof Player)) return;
         if (!(event.getEntity() instanceof LivingEntity)) return;
 

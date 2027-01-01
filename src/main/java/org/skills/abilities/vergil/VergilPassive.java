@@ -74,11 +74,11 @@ public class VergilPassive extends Ability {
         double lf = getLevelFactor(player);
         switch (lvl) {
             case 3:
-                return 1.18 + (0.14 * lf); // +18% (Lv.1) -> +32% (Lv.100) balanced!
+                return 1.10 + (0.08 * lf); // +10% (Lv.1) -> +18% (Lv.100) + unlocks Yamato Spatial Rift 2nd-Hit!
             case 2:
-                return 1.10 + (0.10 * lf); // +10% -> +20%
+                return 1.06 + (0.05 * lf); // +6% -> +11%
             case 1:
-                return 1.05 + (0.05 * lf); // +5% -> +10%
+                return 1.03 + (0.03 * lf); // +3% -> +6%
             default:
                 return 1.0;
         }
@@ -163,15 +163,15 @@ public class VergilPassive extends Ability {
         switch (lvl) {
             case 3:
                 bar.setColor(BarColor.PURPLE);
-                bar.setTitle(MessageHandler.colorize("&b&l⚡ MAX MOTIVATION &8| &d&lLV.3 &8(&f+35% DMG • " + pct + "%&8)"));
+                bar.setTitle(MessageHandler.colorize("&b&l⚡ MAX MOTIVATION &8| &d&lLV.3 &8(&f+18% DMG • Rift 2nd-Hit • " + pct + "%&8)"));
                 break;
             case 2:
                 bar.setColor(BarColor.BLUE);
-                bar.setTitle(MessageHandler.colorize("&b&lConcentration &8| &bLv.2 Awakened &8(&f+22% DMG • " + pct + "%&8)"));
+                bar.setTitle(MessageHandler.colorize("&b&lConcentration &8| &bLv.2 Awakened &8(&f+11% DMG • " + pct + "%&8)"));
                 break;
             case 1:
                 bar.setColor(BarColor.YELLOW);
-                bar.setTitle(MessageHandler.colorize("&3Concentration &8| &eLv.1 Focused &8(&f+12% DMG • " + pct + "%&8)"));
+                bar.setTitle(MessageHandler.colorize("&3Concentration &8| &eLv.1 Focused &8(&f+6% DMG • " + pct + "%&8)"));
                 break;
             default:
                 bar.setColor(BarColor.WHITE);
@@ -200,7 +200,7 @@ public class VergilPassive extends Ability {
             int newLvl = getMotivationLevelFromProgress(bossBar.getProgress());
             if (newLvl == 3 && prevLvl < 3) {
                 XSound.ENTITY_PLAYER_LEVELUP.record().withVolume(0.75f).withPitch(1.65f).soundPlayer().forPlayers(player).play();
-                player.sendActionBar("§b§l⚡ MAX MOTIVATION REACHED §8— §d+35% DMG & Mini-Judgement Procs!");
+                player.sendActionBar("§b§l⚡ MAX MOTIVATION REACHED §8— §dYamato Spatial Rift 2nd-Hit UNLOCKED!");
             }
         }
 
@@ -254,8 +254,8 @@ public class VergilPassive extends Ability {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     public void onConcentration(EntityDamageByEntityEvent event) {
-        // Vergil deals sword damage -> rapidly build Concentration + apply Motivation multiplier + Lv.3 mini-JC proc!
-        if (!commonDamageCheckup(event)) {
+        // Vergil deals real sword melee damage -> build Concentration + apply Motivation multiplier (never double-dip skills!)
+        if (!DamageManager.isSkillDamage() && !commonDamageCheckup(event)) {
             Player player = (Player) event.getDamager();
             SkilledPlayer info = checkup(player);
             if (info != null && player.getInventory().getItemInMainHand().getType().name().endsWith("_SWORD")) {
@@ -264,35 +264,11 @@ public class VergilPassive extends Ability {
                     event.setDamage(event.getDamage() * mult);
                 }
 
-                // Lv.3 MAX MOTIVATION: clear visual cyan X-slash + ActionBar cue (balanced 4 -> 7 dmg)!
-                double lf = getLevelFactor(player);
-                double jcChance = 0.18 + (0.12 * lf);
-                final double jcDmg = 4.0 + (3.0 * lf);
-                if (getMotivationLevel(player) >= 3 && event.getEntity() instanceof LivingEntity
-                        && ThreadLocalRandom.current().nextDouble() < jcChance) {
-                    LivingEntity target = (LivingEntity) event.getEntity();
-                    Location tLoc = target.getLocation().add(0, 1.1, 0);
-                    for (int i = -5; i <= 5; i++) {
-                        tLoc.getWorld().spawnParticle(Particle.DUST, tLoc.getX() + i * 0.28, tLoc.getY() + i * 0.18, tLoc.getZ(),
-                                1, 0.02, 0.02, 0.02, 0, new Particle.DustOptions(Color.fromRGB(0, 235, 255), 1.45f));
-                        tLoc.getWorld().spawnParticle(Particle.DUST, tLoc.getX() - i * 0.28, tLoc.getY() + i * 0.18, tLoc.getZ(),
-                                1, 0.02, 0.02, 0.02, 0, new Particle.DustOptions(Color.fromRGB(130, 245, 255), 1.35f));
-                    }
-                    XSound.ENTITY_PLAYER_ATTACK_SWEEP.record().withVolume(0.85f).withPitch(1.85f).soundPlayer().atLocation(tLoc).play();
-                    player.sendActionBar("§b§l⚡ MOTIVATION CUT §8— §f+" + String.format(java.util.Locale.US, "%.1f", jcDmg) + " Spatial Dmg!");
-                    Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> {
-                        if (target.isValid() && !target.isDead()) {
-                            target.setNoDamageTicks(0);
-                            DamageManager.damage(target, player, jcDmg);
-                        }
-                    }, 2L);
-                }
-
                 if (LAST_ATTACK.getIfPresent(player.getUniqueId()) == null) {
                     double gain = getScaling(info, "gain");
-                    if (gain <= 0) gain = 7.0;
+                    if (gain <= 0) gain = 6.0;
                     boolean crit = isCriticalHit(player);
-                    motivate(player, crit ? gain * 1.7 : gain);
+                    motivate(player, crit ? gain * 1.5 : gain);
                     LAST_ATTACK.put(player.getUniqueId(), System.currentTimeMillis());
                 }
             }

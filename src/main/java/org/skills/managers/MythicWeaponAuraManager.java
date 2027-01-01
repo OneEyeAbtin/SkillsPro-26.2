@@ -23,6 +23,11 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
+import org.skills.abilities.dante.DantePassive;
+import org.skills.abilities.dragoon.DragoonPassive;
+import org.skills.abilities.rei.ReiPassive;
+import org.skills.abilities.titan.TitanPassive;
+import org.skills.abilities.vergil.VergilPassive;
 import org.skills.data.managers.SkilledPlayer;
 import org.skills.main.SkillsPro;
 import org.skills.utils.EntityUtil;
@@ -61,6 +66,7 @@ public final class MythicWeaponAuraManager implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onEliteWeaponHit(EntityDamageByEntityEvent event) {
+        if (DamageManager.isSkillDamage()) return;
         if (!(event.getDamager() instanceof Player)) return;
         if (!(event.getEntity() instanceof LivingEntity)) return;
 
@@ -71,19 +77,19 @@ public final class MythicWeaponAuraManager implements Listener {
         String weaponId = resolveWeapon(held);
         if (weaponId == null) return;
 
-        // Only trigger on the 5 Elite Mythic Weapons (and skip weak spam-clicks < 6.0 dmg!)
+        // Only trigger on the 5 Elite Mythic Weapons (and skip weak spam-clicks < 5.0 dmg!)
         long cdMs;
         switch (weaponId) {
-            case "WEAPON_DANTE":   cdMs = 850L; break;
-            case "WEAPON_VERGIL":  cdMs = 550L; break;
-            case "WEAPON_REI":     cdMs = 600L; break;
-            case "WEAPON_DRAGOON": cdMs = 550L; break;
-            case "WEAPON_TITAN":   cdMs = 850L; break;
+            case "WEAPON_DANTE":   cdMs = 900L; break;
+            case "WEAPON_VERGIL":  cdMs = 750L; break;
+            case "WEAPON_REI":     cdMs = 750L; break;
+            case "WEAPON_DRAGOON": cdMs = 750L; break;
+            case "WEAPON_TITAN":   cdMs = 950L; break;
             default: return;
         }
 
         double hitDmg = event.getDamage();
-        if (hitDmg < 6.0) return;
+        if (hitDmg < 5.0) return;
 
         long now = System.currentTimeMillis();
         Long nextReady = WEAPON_PROC_CD.get(player.getUniqueId());
@@ -91,11 +97,10 @@ public final class MythicWeaponAuraManager implements Listener {
         WEAPON_PROC_CD.put(player.getUniqueId(), now + cdMs);
 
         LivingEntity primaryTarget = (LivingEntity) event.getEntity();
-        final double secondHitDmg = hitDmg;
 
-        // Dante Rebellion Greatsword Lifesteal (14% of charged hit damage, cap 3.0 HP / 1.5 Hearts!)
+        // Dante Rebellion Greatsword Lifesteal stays active on charged swings (12% of hit dmg, cap 2.5 HP)
         if ("WEAPON_DANTE".equals(weaponId)) {
-            double heal = Math.min(3.0, hitDmg * 0.14);
+            double heal = Math.min(2.5, hitDmg * 0.12);
             AttributeInstance maxAttr = player.getAttribute(Attribute.MAX_HEALTH);
             double maxHp = maxAttr != null ? maxAttr.getValue() : 20.0;
             if (heal > 0.2 && player.getHealth() < maxHp) {
@@ -103,6 +108,11 @@ public final class MythicWeaponAuraManager implements Listener {
                 spawnDust(player.getWorld(), player.getLocation().getX(), player.getLocation().getY() + 1.1, player.getLocation().getZ(), 240, 20, 40, 1.25f);
             }
         }
+
+        // Gate the Elite 5 Signature Double-Hit / Secondary-Slash AoE strictly to MAX BossBar Meter!
+        if (!isAtMaxEliteMeter(player, weaponId)) return;
+
+        final double secondHitDmg = hitDmg * 0.70;
 
         // Fire the signature Secondary-Hit AoE effect 2 ticks later (bypasses i-frames so it acts as a true 2nd hit!)
         Bukkit.getScheduler().runTaskLater(SkillsPro.get(), () -> {
@@ -114,6 +124,17 @@ public final class MythicWeaponAuraManager implements Listener {
                 IN_WEAPON_PROC.remove(player.getUniqueId());
             }
         }, 2L);
+    }
+
+    private static boolean isAtMaxEliteMeter(Player player, String weaponId) {
+        switch (weaponId) {
+            case "WEAPON_VERGIL":  return VergilPassive.getMotivationLevel(player) >= 3;
+            case "WEAPON_DANTE":   return DantePassive.isMaxStyle(player);
+            case "WEAPON_REI":     return ReiPassive.getSyncProgress(player) >= 0.90;
+            case "WEAPON_DRAGOON": return DragoonPassive.getMomentumStacks(player) >= 5;
+            case "WEAPON_TITAN":   return TitanPassive.getWrathProgress(player) >= 0.90;
+            default:               return false;
+        }
     }
 
     private static void triggerEliteSecondaryHit(Player player, LivingEntity primaryTarget, String weaponId, double dmg) {

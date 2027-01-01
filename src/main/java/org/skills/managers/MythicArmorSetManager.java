@@ -254,7 +254,7 @@ public final class MythicArmorSetManager implements Listener {
                 ReiPassive.addSync(player, 20.0);
                 if (event.getDamager() instanceof LivingEntity) {
                     LivingEntity atk = (LivingEntity) event.getDamager();
-                    DamageManager.damage(atk, player, 10.0);
+                    DamageManager.damage(atk, player, 6.0);
                     Vector push = atk.getLocation().toVector().subtract(player.getLocation().toVector());
                     if (push.lengthSquared() < 0.01) push = new Vector(0, 0.4, 0);
                     atk.setVelocity(push.normalize().multiply(1.2).setY(0.42));
@@ -273,7 +273,7 @@ public final class MythicArmorSetManager implements Listener {
                 player.sendActionBar("§b§l⚡ YAMATO PARRY §8— §f-50% Hit + Counter Slash!");
                 if (event.getDamager() instanceof LivingEntity) {
                     LivingEntity atk = (LivingEntity) event.getDamager();
-                    DamageManager.damage(atk, player, 8.0);
+                    DamageManager.damage(atk, player, 5.0);
                     Location t = atk.getLocation().add(0, 1.1, 0);
                     for (int i = -4; i <= 4; i++) {
                         spawnDust(t.getWorld(), t.getX() + i * 0.18, t.getY() + i * 0.12, t.getZ(), 0, 235, 255, 1.4f);
@@ -305,7 +305,7 @@ public final class MythicArmorSetManager implements Listener {
                     for (Entity e : w.getNearbyEntities(c, 6.5, 3.5, 6.5)) {
                         if (EntityUtil.filterEntity(player, e)) continue;
                         LivingEntity target = (LivingEntity) e;
-                        DamageManager.damage(target, player, 14.0);
+                        DamageManager.damage(target, player, 9.0);
                         target.setFireTicks(80);
                         Vector push = target.getLocation().toVector().subtract(c.toVector());
                         if (push.lengthSquared() < 0.01) push = new Vector(0, 0.5, 0);
@@ -334,7 +334,7 @@ public final class MythicArmorSetManager implements Listener {
                         if (EntityUtil.filterEntity(player, e)) continue;
                         LivingEntity target = (LivingEntity) e;
                         c.getWorld().strikeLightningEffect(target.getLocation());
-                        DamageManager.damage(target, player, 16.0);
+                        DamageManager.damage(target, player, 10.0);
                         Vector push = target.getLocation().toVector().subtract(c.toVector());
                         if (push.lengthSquared() < 0.01) push = new Vector(0, 0.5, 0);
                         target.setVelocity(push.normalize().multiply(1.35).setY(0.5));
@@ -370,6 +370,7 @@ public final class MythicArmorSetManager implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onAttack(EntityDamageByEntityEvent event) {
+        if (DamageManager.isSkillDamage()) return;
         if (!(event.getDamager() instanceof Player)) return;
         if (!(event.getEntity() instanceof LivingEntity)) return;
         Player player = (Player) event.getDamager();
@@ -380,14 +381,14 @@ public final class MythicArmorSetManager implements Listener {
         long now = System.currentTimeMillis();
         Material held = player.getInventory().getItemInMainHand().getType();
 
-        // 1. VERGIL — Balanced +10% Melee Crit + Visible 3rd-Hit Mirage Blade Barrage (+8 follow-up dmg!)
+        // 1. VERGIL — Balanced +5% Melee Crit + Visible 3rd-Hit Mirage Blade Barrage (+4.5 follow-up dmg, melee only!)
         if ("ARMOR_VERGIL".equals(setId)) {
-            event.setDamage(event.getDamage() * 1.10);
+            event.setDamage(event.getDamage() * 1.05);
             int hits = VERGIL_HIT_COUNT.merge(player.getUniqueId(), 1, Integer::sum);
             if (hits >= 3) {
                 VERGIL_HIT_COUNT.put(player.getUniqueId(), 0);
                 applyEffect(target, XPotion.SLOWNESS, 45, 1);
-                player.sendActionBar("§b§l⚡ MIRAGE BARRAGE §8(§f3rd Strike — +8 Bonus Dmg!§8)");
+                player.sendActionBar("§b§l⚡ MIRAGE BARRAGE §8(§f3rd Strike — +4.5 Bonus Dmg!§8)");
 
                 Location origin = player.getEyeLocation();
                 Location tLoc = target.getLocation().add(0, 1.1, 0);
@@ -411,7 +412,7 @@ public final class MythicArmorSetManager implements Listener {
                 Bukkit.getScheduler().runTaskLater(org.skills.main.SkillsPro.get(), () -> {
                     if (target.isValid() && !target.isDead()) {
                         target.setNoDamageTicks(0);
-                        DamageManager.damage(target, player, 8.0);
+                        DamageManager.damage(target, player, 4.5);
                     }
                     int splash = 0;
                     for (Entity e : w.getNearbyEntities(tLoc, 4.5, 2.5, 4.5)) {
@@ -419,7 +420,7 @@ public final class MythicArmorSetManager implements Listener {
                         if (EntityUtil.filterEntity(player, e) || e == target) continue;
                         LivingEntity near = (LivingEntity) e;
                         near.setNoDamageTicks(0);
-                        DamageManager.damage(near, player, 6.0);
+                        DamageManager.damage(near, player, 3.5);
                         splash++;
                     }
                 }, 2L);
@@ -437,22 +438,22 @@ public final class MythicArmorSetManager implements Listener {
             ReiPassive.addSync(player, 4.0);
         }
 
-        // 4. ORNSTEIN — Golden Chain Lightning on Spear hits (jumps to up to 3 foes for +6 dmg each, 1.5s CD!)
+        // 4. ORNSTEIN — Golden Chain Lightning on Spear hits (jumps to up to 2 foes for +3.5 dmg each, 2.5s CD!)
         if ("ARMOR_ORNSTEIN".equals(setId) && held.name().endsWith("_SPEAR")) {
             Long next = ORNSTEIN_LIGHTNING_CD.get(player.getUniqueId());
             if (next == null || now >= next) {
-                ORNSTEIN_LIGHTNING_CD.put(player.getUniqueId(), now + 1_500L);
-                event.setDamage(event.getDamage() + 6.0);
+                ORNSTEIN_LIGHTNING_CD.put(player.getUniqueId(), now + 2_500L);
+                event.setDamage(event.getDamage() + 3.5);
                 Location tLoc = target.getLocation().add(0, 1.0, 0);
                 tLoc.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, tLoc, 20, 0.45, 0.6, 0.45, 0.1);
                 spawnDust(tLoc.getWorld(), tLoc.getX(), tLoc.getY(), tLoc.getZ(), 255, 210, 45, 1.5f);
                 XSound.ENTITY_LIGHTNING_BOLT_IMPACT.record().withVolume(0.45f).withPitch(1.75f).soundPlayer().atLocation(tLoc).play();
                 int chains = 0;
                 for (Entity e : tLoc.getWorld().getNearbyEntities(tLoc, 5.5, 3.0, 5.5)) {
-                    if (chains >= 3) break;
+                    if (chains >= 2) break;
                     if (EntityUtil.filterEntity(player, e) || e == target) continue;
                     LivingEntity chainTarget = (LivingEntity) e;
-                    DamageManager.damage(chainTarget, player, 6.0);
+                    DamageManager.damage(chainTarget, player, 3.5);
                     Location cLoc = chainTarget.getLocation().add(0, 1.0, 0);
                     cLoc.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, cLoc, 12, 0.3, 0.4, 0.3, 0.08);
                     spawnDust(cLoc.getWorld(), cLoc.getX(), cLoc.getY(), cLoc.getZ(), 255, 235, 120, 1.3f);
@@ -461,11 +462,11 @@ public final class MythicArmorSetManager implements Listener {
             }
         }
 
-        // 5. SAURON — One Ring Dominion: Aerial Mace smashes (>= 2.5m fall) trigger 7m Mordor Cataclysm (+14 AoE + heal 1.5 Hearts/enemy!)
+        // 5. SAURON — One Ring Dominion: Aerial Mace smashes (>= 2.5m fall) trigger 6.5m Mordor Cataclysm (+7.5 AoE + heal 1 Heart/enemy!)
         if ("ARMOR_SAURON".equals(setId) && held == Material.MACE && player.getFallDistance() >= 2.5f) {
             Long next = SAURON_SLAM_CD.get(player.getUniqueId());
             if (next == null || now >= next) {
-                SAURON_SLAM_CD.put(player.getUniqueId(), now + 2_500L);
+                SAURON_SLAM_CD.put(player.getUniqueId(), now + 3_500L);
                 Location c = target.getLocation().add(0, 0.4, 0);
                 World w = c.getWorld();
                 for (int i = 0; i < 24; i++) {
@@ -476,15 +477,15 @@ public final class MythicArmorSetManager implements Listener {
                 w.spawnParticle(Particle.SOUL_FIRE_FLAME, c, 32, 2.0, 0.4, 2.0, 0.1);
                 XSound.ENTITY_BLAZE_SHOOT.record().withVolume(1.0f).withPitch(0.55f).soundPlayer().atLocation(c).play();
                 int hitCount = 1;
-                for (Entity e : w.getNearbyEntities(c, 7.0, 3.5, 7.0)) {
+                for (Entity e : w.getNearbyEntities(c, 6.5, 3.5, 6.5)) {
                     if (EntityUtil.filterEntity(player, e) || e == target) continue;
                     LivingEntity nearby = (LivingEntity) e;
-                    DamageManager.damage(nearby, player, 14.0);
+                    DamageManager.damage(nearby, player, 7.5);
                     nearby.setFireTicks(80);
                     applyEffect(nearby, XPotion.WITHER, 60, 1);
                     hitCount++;
                 }
-                healPlayer(player, Math.min(10.0, hitCount * 3.0));
+                healPlayer(player, Math.min(8.0, hitCount * 2.0));
             }
         }
     }

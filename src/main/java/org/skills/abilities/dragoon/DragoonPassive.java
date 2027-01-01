@@ -55,7 +55,7 @@ public class DragoonPassive extends Ability {
 
     public static double getMomentumDamageMultiplier(Player player) {
         int stacks = getMomentumStacks(player);
-        double perStack = 0.04 + (0.04 * getLevelFactor(player)); // 5 stacks: +20% (Lv.1) -> +40% (Lv.100)
+        double perStack = 0.025 + (0.015 * getLevelFactor(player)); // 5 stacks: +12.5% (Lv.1) -> +20% (Lv.100) + unlocks Lightning Cross-Nova 2nd-Hit!
         return 1.0 + (stacks * perStack);
     }
 
@@ -71,6 +71,7 @@ public class DragoonPassive extends Ability {
             return created;
         });
 
+        int prevStacks = (int) Math.min(5, Math.floor(bar.getProgress() * 5.0 + 0.001));
         if (percentDelta != Integer.MAX_VALUE) {
             double next = Math.min(1.0, Math.max(0.0, bar.getProgress() + (percentDelta / 100.0)));
             bar.setProgress(next);
@@ -78,8 +79,12 @@ public class DragoonPassive extends Ability {
         }
 
         int stacks = (int) Math.min(5, Math.floor(bar.getProgress() * 5.0 + 0.001));
+        if (stacks >= 5 && prevStacks < 5 && percentDelta != Integer.MAX_VALUE) {
+            com.cryptomorin.xseries.XSound.ENTITY_LIGHTNING_BOLT_IMPACT.record().withVolume(0.55f).withPitch(1.75f).soundPlayer().forPlayers(player).play();
+            player.sendActionBar("§6§l⚡ MAX MOMENTUM (5/5) §8— §eLightning Cross-Nova 2nd-Hit UNLOCKED!");
+        }
         bar.setColor(stacks >= 5 ? BarColor.BLUE : (stacks >= 3 ? BarColor.GREEN : BarColor.YELLOW));
-        String extra = stacks >= 5 ? " &8(&e+25% DMG • Lightning Shock!&8)" : (stacks >= 2 ? " &8(&e+" + (stacks * 5) + "% DMG • Speed&8)" : "");
+        String extra = stacks >= 5 ? " &8(&e+20% DMG • Nova 2nd-Hit!&8)" : (stacks >= 2 ? " &8(&e+" + (stacks * 3) + "% DMG • Speed&8)" : "");
         bar.setTitle(MessageHandler.colorize("&6&lDragonslayer Momentum&8: &e" + stacks + "&7/5" + extra));
     }
 
@@ -152,7 +157,7 @@ public class DragoonPassive extends Ability {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     public void onSpearHit(EntityDamageByEntityEvent event) {
-        if (commonDamageCheckup(event)) return;
+        if (org.skills.managers.DamageManager.isSkillDamage() || commonDamageCheckup(event)) return;
         Player player = (Player) event.getDamager();
         SkilledPlayer info = checkup(player);
         if (info == null || !isSpear(player)) return;
@@ -166,28 +171,10 @@ public class DragoonPassive extends Ability {
             double rawGain = getScaling(info, "gain");
             double gain = rawGain > 0 ? rawGain : 12.0;
             addMomentum(player, gain);
-            // Practical 5/5 Max Momentum bonus: visible Golden Lightning Shock + thunder snap + ActionBar cue!
-            if (getMomentumStacks(player) >= 5 && event.getEntity() instanceof org.bukkit.entity.LivingEntity) {
-                org.bukkit.entity.LivingEntity target = (org.bukkit.entity.LivingEntity) event.getEntity();
+            // At 5/5 Max Momentum: Energy refund + unlocks Dragonslayer Spear's Lightning Cross-Nova 2nd-Hit!
+            if (getMomentumStacks(player) >= 5) {
                 double lf = getLevelFactor(player);
-                double shockDmg = 4.0 + (6.0 * lf);
-                info.chargeEnergy(2.5 + (2.0 * lf));
-                Location tLoc = target.getLocation().add(0, 1.0, 0);
-                tLoc.getWorld().spawnParticle(org.bukkit.Particle.ELECTRIC_SPARK, tLoc, 22, 0.45, 0.55, 0.45, 0.12);
-                tLoc.getWorld().spawnParticle(org.bukkit.Particle.DUST, tLoc, 8, 0.35, 0.4, 0.35, 0,
-                        new org.bukkit.Particle.DustOptions(org.bukkit.Color.fromRGB(255, 210, 35), 1.4f));
-                com.cryptomorin.xseries.XSound.ENTITY_LIGHTNING_BOLT_IMPACT.record().withVolume(0.45f).withPitch(1.85f).soundPlayer().atLocation(tLoc).play();
-                player.sendActionBar("§6§l⚡ MAX MOMENTUM SHOCK §8— §e+" + String.format(java.util.Locale.US, "%.1f", shockDmg) + " Lightning & +Energy!");
-                event.setDamage(event.getDamage() + shockDmg);
-                if (info.getLevel() >= 50) {
-                    for (org.bukkit.entity.Entity near : tLoc.getWorld().getNearbyEntities(tLoc, 5.0, 2.5, 5.0)) {
-                        if (near == target || near == player || !(near instanceof org.bukkit.entity.LivingEntity)) continue;
-                        if (org.skills.utils.EntityUtil.filterEntity(player, near)) continue;
-                        org.skills.managers.DamageManager.damage((org.bukkit.entity.LivingEntity) near, player, shockDmg * 0.75);
-                        near.getWorld().spawnParticle(org.bukkit.Particle.ELECTRIC_SPARK, near.getLocation().add(0, 1, 0), 14, 0.35, 0.4, 0.35, 0.08);
-                        break;
-                    }
-                }
+                info.chargeEnergy(2.0 + (1.5 * lf));
             }
             HIT_COOLDOWN.put(player.getUniqueId(), System.currentTimeMillis());
         }

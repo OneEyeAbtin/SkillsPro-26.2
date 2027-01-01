@@ -29,6 +29,11 @@ public final class DamageManager implements Listener {
     private static final Cache<UUID, EntityDamageByEntityEvent> LAST_ENTITY_DAMAGES = CacheHandler.newBuilder().expireAfterAccess(5, TimeUnit.MINUTES).build();
     private static final Cache<UUID, EntityDamageByEntityEvent> LAST_HIT_ENTITY = CacheHandler.newBuilder().expireAfterAccess(5, TimeUnit.MINUTES).build();
     private static final Map<UUID, Integer> DAMAGE_TICKS = new HashMap<>();
+    private static final ThreadLocal<Boolean> IN_SKILL_DAMAGE = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    public static boolean isSkillDamage() {
+        return Boolean.TRUE.equals(IN_SKILL_DAMAGE.get());
+    }
 
     public static void storeDamageTicks(LivingEntity entity) {
         DAMAGE_TICKS.put(entity.getUniqueId(), entity.getNoDamageTicks());
@@ -41,7 +46,14 @@ public final class DamageManager implements Listener {
 
     public static void damage(LivingEntity target, Player damager, double damage) {
         if (damage > 0) {
-            target.damage(damage, damager);
+            Boolean prev = IN_SKILL_DAMAGE.get();
+            IN_SKILL_DAMAGE.set(Boolean.TRUE);
+            try {
+                target.damage(damage, damager);
+            } finally {
+                if (Boolean.TRUE.equals(prev)) IN_SKILL_DAMAGE.set(Boolean.TRUE);
+                else IN_SKILL_DAMAGE.remove();
+            }
         }
     }
 
