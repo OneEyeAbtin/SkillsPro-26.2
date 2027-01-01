@@ -1,0 +1,313 @@
+# ==========================================================
+# TIER 1: CRYPT OF FALLEN SOULS (1 / 25 / 100 Souls)
+# ==========================================================
+CryptSkeleton:
+  Type: WITHER_SKELETON
+  Display: '&7Crypt Revenant &8[&b1 Soul&8]'
+  Health: 35
+  Damage: 18
+  Options:
+    MovementSpeed: 0.29
+    PreventOtherDrops: true
+  Equipment:
+  - IRON_SWORD HAND
+  Skills:
+  - skill{s=DungeonSoulDrop1} @Trigger ~onDeath
+
+CryptZombie:
+  Type: HUSK
+  Display: '&7Crypt Ghoul &8[&b1 Soul&8]'
+  Health: 40
+  Damage: 20
+  Options:
+    MovementSpeed: 0.28
+    PreventOtherDrops: true
+  Equipment:
+  - IRON_AXE HAND
+  Skills:
+  - skill{s=DungeonSoulDrop1} @Trigger ~onDeath
+
+CryptDeathKnight:
+  Type: WITHER_SKELETON
+  Display: '&3☠ Crypt Death Knight &8[&7Mini-Boss • &b25 Souls&8]'
+  Health: 160
+  Damage: 26
+  Options:
+    MovementSpeed: 0.30
+    KnockbackResistance: 0.6
+    PreventOtherDrops: true
+  Equipment:
+  - DIAMOND_SWORD HAND
+  - IRON_HELMET HEAD
+  Skills:
+  - skill{s=DeathKnightCleave} @Self ~onTimer:90
+  - skill{s=DeathKnightCharge} @Target ~onTimer:130
+  - skill{s=MiniBossSouls25} @Trigger ~onDeath
+
+CryptLichKing:
+  Type: WITHER_SKELETON
+  Display: '&3&l☠ Crypt Lich King &8[&b100 Souls&8]'
+  Health: 350
+  Damage: 32
+  Options:
+    MovementSpeed: 0.31
+    KnockbackResistance: 0.75
+    PreventOtherDrops: true
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - DIAMOND_HELMET HEAD
+  Skills:
+  - skill{s=LichSoulNova} @Self ~onTimer:105
+  - skill{s=LichNecroticPull} @Self ~onTimer:155
+  - skill{s=DungeonBossSouls100} @Trigger ~onDeath
+
+# ==========================================================
+# TIER 2: MORDOR DEMON CITADEL (1 / 40 / 150 Souls)
+# ==========================================================
+MordorUruk:
+  Type: PIGLIN_BRUTE
+  Display: '&cMordor Uruk-Hai &8[&b1 Soul&8]'
+  Health: 50
+  Damage: 24
+  Options:
+    MovementSpeed: 0.30
+    PreventOtherDrops: true
+  Equipment:
+  - IRON_AXE HAND
+  Skills:
+  - skill{s=DungeonSoulDrop1} @Trigger ~onDeath
+
+CitadelPyromancer:
+  Type: BLAZE
+  Display: '&6Citadel Pyromancer &8[&b1 Soul&8]'
+  Health: 45
+  Damage: 24
+  Options:
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=DungeonSoulDrop1} @Trigger ~onDeath
+
+NazgulCaptain:
+  Type: WITHER_SKELETON
+  Display: '&c🔥 Nazgûl Wraith Captain &8[&7Mini-Boss • &b40 Souls&8]'
+  Health: 220
+  Damage: 34
+  Options:
+    MovementSpeed: 0.32
+    KnockbackResistance: 0.7
+    PreventOtherDrops: true
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - NETHERITE_HELMET HEAD
+  Skills:
+  - skill{s=NazgulFellScreech} @Self ~onTimer:100
+  - skill{s=DeathKnightCharge} @Target ~onTimer:140
+  - skill{s=MiniBossSouls40} @Trigger ~onDeath
+
+BalrogOverlord:
+  Type: IRON_GOLEM
+  Display: '&4&l🔥 Balrog of Mordor &8[&b150 Souls&8]'
+  Health: 500
+  Damage: 42
+  Options:
+    MovementSpeed: 0.30
+    KnockbackResistance: 0.85
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=BalrogFlameSlam} @Self ~onTimer:100
+  - skill{s=BalrogFlameWhip} @Target ~onTimer:140
+  - skill{s=DungeonBossSouls150} @Trigger ~onDeath
+
+# ==========================================================
+# TIER 3: ANOR LONDO SANCTUM (2 / 55 / 250 Souls)
+# ==========================================================
+SanctumKnight:
+  Type: WITHER_SKELETON
+  Display: '&6Anor Londo Sentinel &8[&b2 Souls&8]'
+  Health: 70
+  Damage: 30
+  Options:
+    MovementSpeed: 0.31
+    KnockbackResistance: 0.4
+    PreventOtherDrops: true
+  Equipment:
+  - GOLDEN_SPEAR HAND
+  - GOLDEN_HELMET HEAD
+  Skills:
+  - skill{s=DungeonSoulDrop2} @Trigger ~onDeath
+
+SilverKnightExecutioner:
+  Type: WITHER_SKELETON
+  Display: '&6⚡ Silver Knight Executioner &8[&7Mini-Boss • &b55 Souls&8]'
+  Health: 280
+  Damage: 40
+  Options:
+    MovementSpeed: 0.32
+    KnockbackResistance: 0.75
+    PreventOtherDrops: true
+  Equipment:
+  - GOLDEN_SPEAR HAND
+  - IRON_HELMET HEAD
+  - IRON_CHESTPLATE CHEST
+  Skills:
+  - skill{s=SilverKnightThrust} @Target ~onTimer:90
+  - skill{s=DeathKnightCleave} @Self ~onTimer:130
+  - skill{s=MiniBossSouls55} @Trigger ~onDeath
+
+FallenArchangel:
+  Type: WARDEN
+  Display: '&6&l✦ Seraph of the Abyss &8[&b250 Souls&8]'
+  Health: 680
+  Damage: 50
+  Options:
+    MovementSpeed: 0.31
+    KnockbackResistance: 0.9
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=ArchangelJudgment} @Self ~onTimer:100
+  - skill{s=ArchangelTeleportBlitz} @Target ~onTimer:140
+  - skill{s=DungeonBossSouls250} @Trigger ~onDeath
+
+# ==========================================================
+# TIER 4: ABYSSAL VOID RIFT (3 / 75 / 325 Souls)
+# ==========================================================
+VoidReaper:
+  Type: WITHER_SKELETON
+  Display: '&5Void Reaper &8[&b3 Souls&8]'
+  Health: 85
+  Damage: 36
+  Options:
+    MovementSpeed: 0.32
+    KnockbackResistance: 0.45
+    PreventOtherDrops: true
+  Equipment:
+  - NETHERITE_SWORD HAND
+  Skills:
+  - skill{s=DungeonSoulDrop3} @Trigger ~onDeath
+
+AbyssalAcolyte:
+  Type: STRAY
+  Display: '&dAbyssal Acolyte &8[&b3 Souls&8]'
+  Health: 75
+  Damage: 36
+  Options:
+    MovementSpeed: 0.31
+    PreventOtherDrops: true
+  Equipment:
+  - BOW HAND
+  Skills:
+  - skill{s=DungeonSoulDrop3} @Trigger ~onDeath
+
+VoidStalkerSovereign:
+  Type: WITHER_SKELETON
+  Display: '&5👁 Void Stalker Sovereign &8[&7Mini-Boss • &b75 Souls&8]'
+  Health: 350
+  Damage: 48
+  Options:
+    MovementSpeed: 0.33
+    KnockbackResistance: 0.8
+    PreventOtherDrops: true
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - NETHERITE_HELMET HEAD
+  Skills:
+  - skill{s=VoidStalkerBlink} @Target ~onTimer:85
+  - skill{s=LeviathanBlackhole} @Self ~onTimer:145
+  - skill{s=MiniBossSouls75} @Trigger ~onDeath
+
+VoidLeviathan:
+  Type: WARDEN
+  Display: '&5&l👁 Leviathan of the Void &8[&b325 Souls&8]'
+  Health: 850
+  Damage: 58
+  Options:
+    MovementSpeed: 0.32
+    KnockbackResistance: 0.92
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=LeviathanSonicBeam} @Target ~onTimer:95
+  - skill{s=LeviathanBlackhole} @Self ~onTimer:145
+  - skill{s=DungeonBossSouls325} @Trigger ~onDeath
+
+# ==========================================================
+# TIER 5: CRIMSON DEMON THRONE (4 / 90 / 400 Souls)
+# ==========================================================
+HellbladeKnight:
+  Type: PIGLIN_BRUTE
+  Display: '&4Hellblade Knight &8[&b4 Souls&8]'
+  Health: 105
+  Damage: 42
+  Options:
+    MovementSpeed: 0.33
+    KnockbackResistance: 0.5
+    PreventOtherDrops: true
+  Equipment:
+  - NETHERITE_SWORD HAND
+  Skills:
+  - skill{s=DungeonSoulDrop4} @Trigger ~onDeath
+
+InfernalWarlock:
+  Type: BLAZE
+  Display: '&cInfernal Warlock &8[&b4 Souls&8]'
+  Health: 95
+  Damage: 42
+  Options:
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=DungeonSoulDrop4} @Trigger ~onDeath
+
+SpardaShadowFiend:
+  Type: WITHER_SKELETON
+  Display: '&c⚔ Sparda''s Shadow Fiend &8[&7Mini-Boss • &b90 Souls&8]'
+  Health: 420
+  Damage: 54
+  Options:
+    MovementSpeed: 0.34
+    KnockbackResistance: 0.8
+    PreventOtherDrops: true
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - NETHERITE_HELMET HEAD
+  Skills:
+  - skill{s=ShadowFiendDash} @Target ~onTimer:80
+  - skill{s=BalrogFlameSlam} @Self ~onTimer:135
+  - skill{s=MiniBossSouls90} @Trigger ~onDeath
+
+EmperorMundus:
+  Type: IRON_GOLEM
+  Display: '&4&l👑 Demon Emperor Mundus &8[&b400 Souls&8]'
+  Health: 1050
+  Damage: 68
+  Options:
+    MovementSpeed: 0.33
+    KnockbackResistance: 0.95
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=MundusMeteorBarrage} @Self ~onTimer:95
+  - skill{s=MundusJudgmentRay} @Target ~onTimer:135
+  - skill{s=BalrogFlameWhip} @Target ~onTimer:165
+  - skill{s=DungeonBossSouls400} @Trigger ~onDeath
+
+# ==========================================================
+# COMBAT TEST DUMMY (100% Unkillable • True DMG Meter • KB Immune)
+# ==========================================================
+TrainingDummy:
+  Type: HUSK
+  Display: '&e&l⚔ Combat Dummy &8[&7Hit to test True DMG & DPS&8]'
+  Health: 1000000
+  Damage: 0
+  AIGoalSelectors:
+  - clear
+  AITargetSelectors:
+  - clear
+  Options:
+    MovementSpeed: 0
+    KnockbackResistance: 1.0
+    AlwaysShowName: true
+    Despawn: false
+    PreventSunburn: true
+    PreventOtherDrops: true
+    PreventMobKillDrops: true
+  Skills:
+  - skill{s=DummyHoldPosition} @Self ~onDamaged
+  - skill{s=DummyHoldPosition} @Self ~onTimer:20

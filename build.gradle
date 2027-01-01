@@ -87,6 +87,10 @@ repositories {
     }
 
     maven {
+        url = uri('https://repo.dmulloy2.net/repository/public/')
+    }
+
+    maven {
         url = uri('https://jitpack.io')
     }
 
@@ -153,6 +157,7 @@ dependencies {
 
     // https://git.mythiccraft.io/mythiccraft/MythicMobs/-/wikis/API
     compileOnly 'io.lumine:Mythic-Dist:5.6.1'
+    compileOnly 'net.dmulloy2:ProtocolLib:5.4.0'
 
     compileOnly 'org.mcmonkey:sentinel:2.8.0-SNAPSHOT'
     compileOnly('net.citizensnpcs:citizens-main:2.0.32-SNAPSHOT') { transitive = false } // net.byteflux:libby-bukkit

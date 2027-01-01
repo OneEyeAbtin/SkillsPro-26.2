@@ -506,18 +506,18 @@ default-xp: -1
 # It uses the same system as custom XP.
 # Please read how the XP list works above. All the rules apply here as well.
 souls:
-  "TYPE:PLAYER": 2
-  "TYPE:WITHER": 100
-  "TYPE:ENDER_DRAGON": 500
-  "CONTAINS:TON": 10
+  TYPE:PLAYER: 5
+  TYPE:WITHER: 50
+  TYPE:ENDER_DRAGON: 50
+  TYPE:WARDEN: 50
+  TYPE:ELDER_GUARDIAN: 50
 
-# How should XP and souls be handled for spawners?
 spawners:
   # Both of these support placeholders and their own special gained %xp% and %souls% placeholders.
   xp: "%xp% / 3"
   souls: 0
 
-default-souls: 1
+default-souls: 0
 
 # Prevent activating skills.
 # Supports "CONTAINS" and "REGEX" prefixes
@@ -765,10 +765,10 @@ skills-items:
     name: "&2Skills XP&8: &910"
     skills-item-type: 'XP: 10'
     material: EXPERIENCE_BOTTLE
-    cost: 5
+    cost: 15
   energy-booster:
     name: "&2Energy Booster&8: &95 &7- &9One minute"
-    cost: 10
+    cost: 25
     material: POTION
     skills-item-type: 'ENERGY_BOOSTER: 5, 60'
     # RGB Potion Color
@@ -776,12 +776,1252 @@ skills-items:
     flags: [ HIDE_POTION_EFFECTS ]
   energy-potion:
     name: "&2Energy Potion&8: &950"
-    cost: 10
+    cost: 25
     material: POTION
     skills-item-type: 'ENERGY_POTION: 50'
     sound: ENTITY_EXPERIENCE_ORB_PICKUP
     # RGB Potion Color
     color: 0, 255, 0
+
+  weapon-dante:
+    skills-item-type: WEAPON_DANTE
+    name: '&4&l🔥 Rebellion, Devil Greatsword'
+    material: NETHERITE_SWORD
+    cost: 5000
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&4Elite Greatsword: &c&lDante'
+    - '&7Massive devil greatsword with weighty cleaves.'
+    - '&7Charged swings steal 14% HP (cap 1.5♥) & halve CDs.'
+    - ''
+    - '&c✦ &f+14.5 Damage &8| &fHeavy Swing (-2.9) &8| &f+0.75 Reach'
+    - '&c✦ &f+65% Sweep &8| &f+16% Speed &8| &f+4 HP &8| &fUndroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      SHARPNESS: 6
+      FIRE_ASPECT: 3
+      SWEEPING_EDGE: 4
+      LOOTING: 3
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ATTACK_DAMAGE:
+        amount: 14.5
+        operation: ADD_NUMBER
+        slot: HAND
+      ATTACK_SPEED:
+        amount: -2.9
+        operation: ADD_NUMBER
+        slot: HAND
+      ENTITY_INTERACTION_RANGE:
+        amount: 0.75
+        operation: ADD_NUMBER
+        slot: HAND
+      SWEEPING_DAMAGE_RATIO:
+        amount: 0.65
+        operation: ADD_NUMBER
+        slot: HAND
+      MOVEMENT_SPEED:
+        amount: 0.16
+        operation: ADD_SCALAR
+        slot: HAND
+      MAX_HEALTH:
+        amount: 4.0
+        operation: ADD_NUMBER
+        slot: HAND
+  weapon-rei:
+    skills-item-type: WEAPON_REI
+    name: '&4&l🔱 Spear of Longinus'
+    material: TRIDENT
+    cost: 5000
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&fElite Weapon: &b&lRei Ayanami'
+    - '&7Crimson twin-helix lance that pierces A.T. Fields.'
+    - '&7Unlocks -50% Skill Cooldowns for Rei.'
+    - ''
+    - '&c✦ &f+11.0 Damage &8| &f+1.25 Block Reach'
+    - '&c✦ &f+12% Speed &8| &f+4 Max HP &8| &fUndroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      IMPALING: 5
+      LOYALTY: 3
+      CHANNELING: 1
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ATTACK_DAMAGE:
+        amount: 11.0
+        operation: ADD_NUMBER
+        slot: HAND
+      ATTACK_SPEED:
+        amount: -2.0
+        operation: ADD_NUMBER
+        slot: HAND
+      ENTITY_INTERACTION_RANGE:
+        amount: 1.25
+        operation: ADD_NUMBER
+        slot: HAND
+      MOVEMENT_SPEED:
+        amount: 0.12
+        operation: ADD_SCALAR
+        slot: HAND
+      MAX_HEALTH:
+        amount: 4.0
+        operation: ADD_NUMBER
+        slot: HAND
+  armor-vergil-helmet:
+    skills-item-type: ARMOR_VERGIL
+    name: '&b&l⚡ Dark Slayer Circlet'
+    material: DIAMOND_HELMET
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&bElite Mythic Armor &8(1/4)'
+    - '&b✦ 4-Pc Set Bonus: &fTrue Motivation'
+    - '&7  Speed II + +20% Crit + 3rd-Hit Mirage + Parry'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ARMOR:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: HEAD
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: HEAD
+      MAX_HEALTH:
+        amount: 2.0
+        operation: ADD_NUMBER
+        slot: HEAD
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: HEAD
+  armor-vergil-chest:
+    skills-item-type: ARMOR_VERGIL
+    name: '&b&l⚡ Dark Slayer Coat'
+    material: DIAMOND_CHESTPLATE
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&bElite Mythic Armor &8(2/4)'
+    - '&b✦ 4-Pc Set Bonus: &fTrue Motivation'
+    - '&7  Speed II + +20% Crit + 3rd-Hit Mirage + Parry'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ARMOR:
+        amount: 8.0
+        operation: ADD_NUMBER
+        slot: CHEST
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: CHEST
+      MAX_HEALTH:
+        amount: 4.0
+        operation: ADD_NUMBER
+        slot: CHEST
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: CHEST
+  armor-vergil-legs:
+    skills-item-type: ARMOR_VERGIL
+    name: '&b&l⚡ Dark Slayer Trousers'
+    material: DIAMOND_LEGGINGS
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&bElite Mythic Armor &8(3/4)'
+    - '&b✦ 4-Pc Set Bonus: &fTrue Motivation'
+    - '&7  Speed II + +20% Crit + 3rd-Hit Mirage + Parry'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ARMOR:
+        amount: 6.0
+        operation: ADD_NUMBER
+        slot: LEGS
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: LEGS
+      MAX_HEALTH:
+        amount: 2.0
+        operation: ADD_NUMBER
+        slot: LEGS
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: LEGS
+  armor-vergil-boots:
+    skills-item-type: ARMOR_VERGIL
+    name: '&b&l⚡ Dark Slayer Boots'
+    material: DIAMOND_BOOTS
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&bElite Mythic Armor &8(4/4)'
+    - '&b✦ 4-Pc Set Bonus: &fTrue Motivation'
+    - '&7  Speed II + +20% Crit + 3rd-Hit Mirage + Parry'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+      FEATHER_FALLING: 4
+    attributes:
+      ARMOR:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: FEET
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: FEET
+      MAX_HEALTH:
+        amount: 2.0
+        operation: ADD_NUMBER
+        slot: FEET
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: FEET
+  armor-dante-helmet:
+    skills-item-type: ARMOR_DANTE
+    name: '&4&l🔥 Devil Trigger Horns'
+    material: NETHERITE_HELMET
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&cElite Mythic Armor &8(1/4)'
+    - '&c✦ 4-Pc Set Bonus: &fDevil Trigger'
+    - '&7  Demon Wings + Speed I + Regen II + Sin Burst <30% HP'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+      FIRE_PROTECTION: 4
+    attributes:
+      ARMOR:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: HEAD
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: HEAD
+      MAX_HEALTH:
+        amount: 2.0
+        operation: ADD_NUMBER
+        slot: HEAD
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: HEAD
+  armor-dante-chest:
+    skills-item-type: ARMOR_DANTE
+    name: '&4&l🔥 Devil Trigger Regalia'
+    material: NETHERITE_CHESTPLATE
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&cElite Mythic Armor &8(2/4)'
+    - '&c✦ 4-Pc Set Bonus: &fDevil Trigger'
+    - '&7  Demon Wings + Speed I + Regen II + Sin Burst <30% HP'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+      FIRE_PROTECTION: 4
+    attributes:
+      ARMOR:
+        amount: 8.0
+        operation: ADD_NUMBER
+        slot: CHEST
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: CHEST
+      MAX_HEALTH:
+        amount: 4.0
+        operation: ADD_NUMBER
+        slot: CHEST
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: CHEST
+  armor-dante-legs:
+    skills-item-type: ARMOR_DANTE
+    name: '&4&l🔥 Devil Trigger Greaves'
+    material: NETHERITE_LEGGINGS
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&cElite Mythic Armor &8(3/4)'
+    - '&c✦ 4-Pc Set Bonus: &fDevil Trigger'
+    - '&7  Demon Wings + Speed I + Regen II + Sin Burst <30% HP'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+      FIRE_PROTECTION: 4
+    attributes:
+      ARMOR:
+        amount: 6.0
+        operation: ADD_NUMBER
+        slot: LEGS
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: LEGS
+      MAX_HEALTH:
+        amount: 2.0
+        operation: ADD_NUMBER
+        slot: LEGS
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: LEGS
+  armor-dante-boots:
+    skills-item-type: ARMOR_DANTE
+    name: '&4&l🔥 Devil Trigger Boots'
+    material: NETHERITE_BOOTS
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&cElite Mythic Armor &8(4/4)'
+    - '&c✦ 4-Pc Set Bonus: &fDevil Trigger'
+    - '&7  Demon Wings + Speed I + Regen II + Sin Burst <30% HP'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+      FIRE_PROTECTION: 4
+      FEATHER_FALLING: 4
+    attributes:
+      ARMOR:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: FEET
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: FEET
+      MAX_HEALTH:
+        amount: 2.0
+        operation: ADD_NUMBER
+        slot: FEET
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: FEET
+  armor-rei-helmet:
+    skills-item-type: ARMOR_REI
+    name: '&f&l🔱 Eva-00 Interface Headset'
+    material: IRON_HELMET
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&6Elite Mythic Armor &8(1/4)'
+    - '&6✦ 4-Pc Set Bonus: &fA.T. Field Matrix'
+    - '&7  Octagonal A.T. Aura + Nullifies 1 hit every 8s + Absorption'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ARMOR:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: HEAD
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: HEAD
+      MAX_HEALTH:
+        amount: 2.0
+        operation: ADD_NUMBER
+        slot: HEAD
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: HEAD
+  armor-rei-chest:
+    skills-item-type: ARMOR_REI
+    name: '&f&l🔱 Eva-00 Plugsuit Torso'
+    material: IRON_CHESTPLATE
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&6Elite Mythic Armor &8(2/4)'
+    - '&6✦ 4-Pc Set Bonus: &fA.T. Field Matrix'
+    - '&7  Octagonal A.T. Aura + Nullifies 1 hit every 8s + Absorption'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ARMOR:
+        amount: 8.0
+        operation: ADD_NUMBER
+        slot: CHEST
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: CHEST
+      MAX_HEALTH:
+        amount: 4.0
+        operation: ADD_NUMBER
+        slot: CHEST
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: CHEST
+  armor-rei-legs:
+    skills-item-type: ARMOR_REI
+    name: '&f&l🔱 Eva-00 Plugsuit Leggings'
+    material: IRON_LEGGINGS
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&6Elite Mythic Armor &8(3/4)'
+    - '&6✦ 4-Pc Set Bonus: &fA.T. Field Matrix'
+    - '&7  Octagonal A.T. Aura + Nullifies 1 hit every 8s + Absorption'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ARMOR:
+        amount: 6.0
+        operation: ADD_NUMBER
+        slot: LEGS
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: LEGS
+      MAX_HEALTH:
+        amount: 2.0
+        operation: ADD_NUMBER
+        slot: LEGS
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: LEGS
+  armor-rei-boots:
+    skills-item-type: ARMOR_REI
+    name: '&f&l🔱 Eva-00 Plugsuit Boots'
+    material: IRON_BOOTS
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&6Elite Mythic Armor &8(4/4)'
+    - '&6✦ 4-Pc Set Bonus: &fA.T. Field Matrix'
+    - '&7  Octagonal A.T. Aura + Nullifies 1 hit every 8s + Absorption'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+      FEATHER_FALLING: 4
+      DEPTH_STRIDER: 3
+    attributes:
+      ARMOR:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: FEET
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: FEET
+      MAX_HEALTH:
+        amount: 2.0
+        operation: ADD_NUMBER
+        slot: FEET
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: FEET
+  armor-ornstein-helmet:
+    skills-item-type: ARMOR_ORNSTEIN
+    name: '&6&l⚡ Dragonslayer Lion Helm'
+    material: GOLDEN_HELMET
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&eElite Mythic Armor &8(1/4)'
+    - '&e✦ 4-Pc Set Bonus: &fDragonslayer''s Grace'
+    - '&7  Golden Lightning Aura + Speed I + Bonus Shock + Cheat Death'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ARMOR:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: HEAD
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: HEAD
+      MAX_HEALTH:
+        amount: 2.0
+        operation: ADD_NUMBER
+        slot: HEAD
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: HEAD
+  armor-ornstein-chest:
+    skills-item-type: ARMOR_ORNSTEIN
+    name: '&6&l⚡ Dragonslayer Lionplate'
+    material: GOLDEN_CHESTPLATE
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&eElite Mythic Armor &8(2/4)'
+    - '&e✦ 4-Pc Set Bonus: &fDragonslayer''s Grace'
+    - '&7  Golden Lightning Aura + Speed I + Bonus Shock + Cheat Death'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ARMOR:
+        amount: 8.0
+        operation: ADD_NUMBER
+        slot: CHEST
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: CHEST
+      MAX_HEALTH:
+        amount: 4.0
+        operation: ADD_NUMBER
+        slot: CHEST
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: CHEST
+  armor-ornstein-legs:
+    skills-item-type: ARMOR_ORNSTEIN
+    name: '&6&l⚡ Dragonslayer Greaves'
+    material: GOLDEN_LEGGINGS
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&eElite Mythic Armor &8(3/4)'
+    - '&e✦ 4-Pc Set Bonus: &fDragonslayer''s Grace'
+    - '&7  Golden Lightning Aura + Speed I + Bonus Shock + Cheat Death'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ARMOR:
+        amount: 6.0
+        operation: ADD_NUMBER
+        slot: LEGS
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: LEGS
+      MAX_HEALTH:
+        amount: 2.0
+        operation: ADD_NUMBER
+        slot: LEGS
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: LEGS
+  armor-ornstein-boots:
+    skills-item-type: ARMOR_ORNSTEIN
+    name: '&6&l⚡ Dragonslayer Sabatons'
+    material: GOLDEN_BOOTS
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&eElite Mythic Armor &8(4/4)'
+    - '&e✦ 4-Pc Set Bonus: &fDragonslayer''s Grace'
+    - '&7  Golden Lightning Aura + Speed I + Bonus Shock + Cheat Death'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+      FEATHER_FALLING: 4
+    attributes:
+      ARMOR:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: FEET
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: FEET
+      MAX_HEALTH:
+        amount: 2.0
+        operation: ADD_NUMBER
+        slot: FEET
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: FEET
+  armor-sauron-helmet:
+    skills-item-type: ARMOR_SAURON
+    name: '&4&l👁 Crown of the Dark Lord'
+    material: NETHERITE_HELMET
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&cElite Mythic Armor &8(1/4)'
+    - '&c✦ 4-Pc Set Bonus: &fOne Ring Dominion'
+    - '&7  100% Fall Immunity + Eye of Barad-dur + Shadow-Flame Slams'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+      FIRE_PROTECTION: 4
+    attributes:
+      ARMOR:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: HEAD
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: HEAD
+      MAX_HEALTH:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: HEAD
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: HEAD
+  armor-sauron-chest:
+    skills-item-type: ARMOR_SAURON
+    name: '&4&l👁 Mordor Dark Plate'
+    material: NETHERITE_CHESTPLATE
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&cElite Mythic Armor &8(2/4)'
+    - '&c✦ 4-Pc Set Bonus: &fOne Ring Dominion'
+    - '&7  100% Fall Immunity + Eye of Barad-dur + Shadow-Flame Slams'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+      FIRE_PROTECTION: 4
+    attributes:
+      ARMOR:
+        amount: 8.0
+        operation: ADD_NUMBER
+        slot: CHEST
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: CHEST
+      MAX_HEALTH:
+        amount: 5.0
+        operation: ADD_NUMBER
+        slot: CHEST
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: CHEST
+  armor-sauron-legs:
+    skills-item-type: ARMOR_SAURON
+    name: '&4&l👁 Mordor Dark Greaves'
+    material: NETHERITE_LEGGINGS
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&cElite Mythic Armor &8(3/4)'
+    - '&c✦ 4-Pc Set Bonus: &fOne Ring Dominion'
+    - '&7  100% Fall Immunity + Eye of Barad-dur + Shadow-Flame Slams'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+      FIRE_PROTECTION: 4
+    attributes:
+      ARMOR:
+        amount: 6.0
+        operation: ADD_NUMBER
+        slot: LEGS
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: LEGS
+      MAX_HEALTH:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: LEGS
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: LEGS
+  armor-sauron-boots:
+    skills-item-type: ARMOR_SAURON
+    name: '&4&l👁 Mordor Iron Sabatons'
+    material: NETHERITE_BOOTS
+    cost: 1500
+    unbreakable: true
+    lore:
+    - '&8&m────────────────────────────'
+    - '&cElite Mythic Armor &8(4/4)'
+    - '&c✦ 4-Pc Set Bonus: &fOne Ring Dominion'
+    - '&7  100% Fall Immunity + Eye of Barad-dur + Shadow-Flame Slams'
+    - '&7  Unbreakable • Undroppable'
+    - '&8&m────────────────────────────'
+    enchants:
+      PROTECTION: 5
+      UNBREAKING: 5
+      MENDING: 1
+      FIRE_PROTECTION: 4
+      FEATHER_FALLING: 4
+    attributes:
+      ARMOR:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: FEET
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: FEET
+      MAX_HEALTH:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: FEET
+      KNOCKBACK_RESISTANCE:
+        amount: 0.1
+        operation: ADD_NUMBER
+        slot: FEET
+  weapon-vergil:
+    skills-item-type: WEAPON_VERGIL
+    name: '&b&l⚡ Yamato, Blade of Sparda'
+    material: DIAMOND_SWORD
+    cost: 5000
+    unbreakable: true
+    lore:
+      - '&8&m────────────────────────────'
+      - '&3Class Weapon: &b&lVergil'
+      - '&7Forged to sever space itself.'
+      - '&7Ultra-fast katana strikes & wide rifts.'
+      - ''
+      - '&b✦ &f+11.0 Damage &8| &fFast Swing &8| &f+12% Speed'
+      - '&b✦ &f+50% Sweeping Arc &8| &fUnbreakable'
+      - '&8&m────────────────────────────'
+    enchants:
+      SHARPNESS: 6
+      SWEEPING_EDGE: 4
+      LOOTING: 3
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ATTACK_DAMAGE:
+        amount: 11.0
+        operation: ADD_NUMBER
+        slot: HAND
+      ATTACK_SPEED:
+        amount: -1.8
+        operation: ADD_NUMBER
+        slot: HAND
+      MOVEMENT_SPEED:
+        amount: 0.12
+        operation: ADD_SCALAR
+        slot: HAND
+      SWEEPING_DAMAGE_RATIO:
+        amount: 0.5
+        operation: ADD_NUMBER
+        slot: HAND
+  weapon-dragoon:
+    skills-item-type: WEAPON_DRAGOON
+    name: '&6&l🐉 Dragonslayer Spear'
+    material: GOLDEN_SPEAR
+    cost: 5000
+    unbreakable: true
+    lore:
+      - '&8&m────────────────────────────'
+      - '&6Elite Weapon: &e&lOrnstein'
+      - '&7Golden lightning spear of Anor Londo.'
+      - '&7Extended polearm reach & rapid thrusts.'
+      - ''
+      - '&6✦ &f+10.5 Damage &8| &f+1.5 Block Reach'
+      - '&6✦ &f+15% Movement Speed &8| &fUnbreakable'
+      - '&8&m────────────────────────────'
+    enchants:
+      SHARPNESS: 6
+      KNOCKBACK: 2
+      FIRE_ASPECT: 2
+      LOOTING: 3
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ATTACK_DAMAGE:
+        amount: 10.5
+        operation: ADD_NUMBER
+        slot: HAND
+      ATTACK_SPEED:
+        amount: -1.5
+        operation: ADD_NUMBER
+        slot: HAND
+      ENTITY_INTERACTION_RANGE:
+        amount: 1.5
+        operation: ADD_NUMBER
+        slot: HAND
+      MOVEMENT_SPEED:
+        amount: 0.15
+        operation: ADD_SCALAR
+        slot: HAND
+  weapon-titan:
+    skills-item-type: WEAPON_TITAN
+    name: '&d&l💥 Grond, Black Mace of Mordor'
+    material: MACE
+    cost: 5000
+    unbreakable: true
+    lore:
+      - '&8&m────────────────────────────'
+      - '&5Elite Weapon: &c&lSauron'
+      - '&7Forged in Mount Doom to shatter realms.'
+      - '&7Built for Wind-Launch & Elytra Dives.'
+      - ''
+      - '&d✦ &f+10.0 Base Damage &8| &f+6 Max Health'
+      - '&d✦ &f+20 Safe Fall &8| &f+35% KB Resist'
+      - '&8&m────────────────────────────'
+    enchants:
+      DENSITY: 5
+      WIND_BURST: 3
+      BREACH: 4
+      FIRE_ASPECT: 2
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ATTACK_DAMAGE:
+        amount: 10.0
+        operation: ADD_NUMBER
+        slot: HAND
+      ATTACK_SPEED:
+        amount: -2.9
+        operation: ADD_NUMBER
+        slot: HAND
+      MAX_HEALTH:
+        amount: 6.0
+        operation: ADD_NUMBER
+        slot: HAND
+      SAFE_FALL_DISTANCE:
+        amount: 20.0
+        operation: ADD_NUMBER
+        slot: HAND
+      KNOCKBACK_RESISTANCE:
+        amount: 0.35
+        operation: ADD_NUMBER
+        slot: HAND
+  weapon-swordsman:
+    skills-item-type: WEAPON_SWORDSMAN
+    name: '&e&l⚔ Excalibur, Sovereign Edge'
+    material: NETHERITE_SWORD
+    cost: 1000
+    unbreakable: true
+    lore:
+      - '&8&m────────────────────────────'
+      - '&6Class Weapon: &e&lSwordsman'
+      - '&7Legendary royal blade of balance.'
+      - ''
+      - '&e✦ &f+11.0 Damage &8| &f+4 Armor &8| &f+4 Max HP'
+      - '&8&m────────────────────────────'
+    enchants:
+      SHARPNESS: 6
+      FIRE_ASPECT: 2
+      SWEEPING_EDGE: 4
+      LOOTING: 3
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ATTACK_DAMAGE:
+        amount: 11.0
+        operation: ADD_NUMBER
+        slot: HAND
+      ATTACK_SPEED:
+        amount: -2.1
+        operation: ADD_NUMBER
+        slot: HAND
+      ARMOR:
+        amount: 4.0
+        operation: ADD_NUMBER
+        slot: HAND
+      MAX_HEALTH:
+        amount: 4.0
+        operation: ADD_NUMBER
+        slot: HAND
+  weapon-juggernaut:
+    skills-item-type: WEAPON_JUGGERNAUT
+    name: '&7&l🛡 Aegis Breaker Greataxe'
+    material: NETHERITE_AXE
+    cost: 1000
+    unbreakable: true
+    lore:
+      - '&8&m────────────────────────────'
+      - '&8Class Weapon: &7&lJuggernaut'
+      - '&7Immovable fortress forged into steel.'
+      - ''
+      - '&7✦ &f+13.0 Damage &8| &f+8 Max HP &8| &f+6 Armor'
+      - '&7✦ &f+50% Knockback Resistance'
+      - '&8&m────────────────────────────'
+    enchants:
+      SHARPNESS: 6
+      EFFICIENCY: 5
+      KNOCKBACK: 2
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ATTACK_DAMAGE:
+        amount: 13.0
+        operation: ADD_NUMBER
+        slot: HAND
+      ATTACK_SPEED:
+        amount: -2.8
+        operation: ADD_NUMBER
+        slot: HAND
+      MAX_HEALTH:
+        amount: 8.0
+        operation: ADD_NUMBER
+        slot: HAND
+      ARMOR:
+        amount: 6.0
+        operation: ADD_NUMBER
+        slot: HAND
+      KNOCKBACK_RESISTANCE:
+        amount: 0.5
+        operation: ADD_NUMBER
+        slot: HAND
+  weapon-arbalist:
+    skills-item-type: WEAPON_ARBALIST
+    name: '&a&l🏹 Starfall Repeating Crossbow'
+    material: CROSSBOW
+    cost: 1000
+    unbreakable: true
+    lore:
+      - '&8&m────────────────────────────'
+      - '&2Class Weapon: &a&lArbalist'
+      - '&7Triggers all Arbalist bow abilities.'
+      - ''
+      - '&a✦ &fQuick Charge III &8| &fMultishot &8| &fPiercing IV'
+      - '&a✦ &f+18% Movement Speed &8| &f+4 Max HP'
+      - '&8&m────────────────────────────'
+    enchants:
+      QUICK_CHARGE: 3
+      MULTISHOT: 1
+      PIERCING: 4
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      MOVEMENT_SPEED:
+        amount: 0.18
+        operation: ADD_SCALAR
+        slot: HAND
+      MAX_HEALTH:
+        amount: 4.0
+        operation: ADD_NUMBER
+        slot: HAND
+  weapon-mage:
+    skills-item-type: WEAPON_MAGE
+    name: '&9&l✦ Staff of the Astral Spire'
+    material: NETHERITE_HOE
+    cost: 1000
+    unbreakable: true
+    lore:
+      - '&8&m────────────────────────────'
+      - '&1Class Weapon: &9&lMage'
+      - '&7Arcane conduit activating all Mage spells.'
+      - ''
+      - '&9✦ &f+9.0 Arcane Strike &8| &f+2.0 Reach'
+      - '&9✦ &f+12% Speed &8| &f+4 Max HP'
+      - '&8&m────────────────────────────'
+    enchants:
+      SHARPNESS: 5
+      KNOCKBACK: 2
+      LOOTING: 3
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ATTACK_DAMAGE:
+        amount: 9.0
+        operation: ADD_NUMBER
+        slot: HAND
+      ATTACK_SPEED:
+        amount: -2.0
+        operation: ADD_NUMBER
+        slot: HAND
+      ENTITY_INTERACTION_RANGE:
+        amount: 2.0
+        operation: ADD_NUMBER
+        slot: HAND
+      MOVEMENT_SPEED:
+        amount: 0.12
+        operation: ADD_SCALAR
+        slot: HAND
+      MAX_HEALTH:
+        amount: 4.0
+        operation: ADD_NUMBER
+        slot: HAND
+  weapon-firemage:
+    skills-item-type: WEAPON_FIREMAGE
+    name: '&c&l🔥 Solar Flare Scepter'
+    material: NETHERITE_HOE
+    cost: 1000
+    unbreakable: true
+    lore:
+      - '&8&m────────────────────────────'
+      - '&4Class Weapon: &c&lFiremage'
+      - '&7Pyromancer staff activating Firemage spells.'
+      - ''
+      - '&c✦ &fFire Aspect III &8| &f+9.5 Strike Damage'
+      - '&c✦ &f+15% Movement Speed &8| &f+4 Armor'
+      - '&8&m────────────────────────────'
+    enchants:
+      FIRE_ASPECT: 3
+      SHARPNESS: 5
+      KNOCKBACK: 2
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ATTACK_DAMAGE:
+        amount: 9.5
+        operation: ADD_NUMBER
+        slot: HAND
+      ATTACK_SPEED:
+        amount: -2.0
+        operation: ADD_NUMBER
+        slot: HAND
+      MOVEMENT_SPEED:
+        amount: 0.15
+        operation: ADD_SCALAR
+        slot: HAND
+      ARMOR:
+        amount: 4.0
+        operation: ADD_NUMBER
+        slot: HAND
+  weapon-priest:
+    skills-item-type: WEAPON_PRIEST
+    name: '&f&l✨ Seraphim Golden Crosier'
+    material: GOLDEN_HOE
+    cost: 1000
+    unbreakable: true
+    lore:
+      - '&8&m────────────────────────────'
+      - '&eClass Weapon: &f&lPriest'
+      - '&7Unbreakable Golden Staff for all Priest skills.'
+      - ''
+      - '&f✦ &fSmite VI &8| &f+10 Max Health &8| &f+4 Armor'
+      - '&8&m────────────────────────────'
+    enchants:
+      SMITE: 6
+      KNOCKBACK: 2
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ATTACK_DAMAGE:
+        amount: 8.5
+        operation: ADD_NUMBER
+        slot: HAND
+      ATTACK_SPEED:
+        amount: -2.0
+        operation: ADD_NUMBER
+        slot: HAND
+      MAX_HEALTH:
+        amount: 10.0
+        operation: ADD_NUMBER
+        slot: HAND
+      ARMOR:
+        amount: 4.0
+        operation: ADD_NUMBER
+        slot: HAND
+  weapon-vampire:
+    skills-item-type: WEAPON_VAMPIRE
+    name: '&4&l🩸 Crimson Fang Blade'
+    material: NETHERITE_SWORD
+    cost: 1000
+    unbreakable: true
+    lore:
+      - '&8&m────────────────────────────'
+      - '&4Class Weapon: &c&lVampire'
+      - '&7Razor-quick nocturnal bloodfang.'
+      - ''
+      - '&c✦ &f+11.0 Damage &8| &fRapid Strikes'
+      - '&c✦ &f+18% Movement Speed &8| &f+4 Max HP'
+      - '&8&m────────────────────────────'
+    enchants:
+      SHARPNESS: 6
+      LOOTING: 3
+      SWEEPING_EDGE: 3
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ATTACK_DAMAGE:
+        amount: 11.0
+        operation: ADD_NUMBER
+        slot: HAND
+      ATTACK_SPEED:
+        amount: -1.85
+        operation: ADD_NUMBER
+        slot: HAND
+      MOVEMENT_SPEED:
+        amount: 0.18
+        operation: ADD_SCALAR
+        slot: HAND
+      MAX_HEALTH:
+        amount: 4.0
+        operation: ADD_NUMBER
+        slot: HAND
+  weapon-devourer:
+    skills-item-type: WEAPON_DEVOURER
+    name: '&5&l👁 Void Maw Cleaver'
+    material: NETHERITE_AXE
+    cost: 1000
+    unbreakable: true
+    lore:
+      - '&8&m────────────────────────────'
+      - '&5Class Weapon: &d&lDevourer'
+      - '&7Rends souls and devours armor.'
+      - ''
+      - '&5✦ &f+12.5 Damage &8| &f+6 Max Health'
+      - '&5✦ &f+3.0 Armor Toughness'
+      - '&8&m────────────────────────────'
+    enchants:
+      SHARPNESS: 6
+      FIRE_ASPECT: 2
+      LOOTING: 3
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ATTACK_DAMAGE:
+        amount: 12.5
+        operation: ADD_NUMBER
+        slot: HAND
+      ATTACK_SPEED:
+        amount: -2.6
+        operation: ADD_NUMBER
+        slot: HAND
+      MAX_HEALTH:
+        amount: 6.0
+        operation: ADD_NUMBER
+        slot: HAND
+      ARMOR_TOUGHNESS:
+        amount: 3.0
+        operation: ADD_NUMBER
+        slot: HAND
+  weapon-eidolon:
+    skills-item-type: WEAPON_EIDOLON
+    name: '&3&l🌗 Twinlight Astral Blade'
+    material: NETHERITE_SWORD
+    cost: 1000
+    unbreakable: true
+    lore:
+      - '&8&m────────────────────────────'
+      - '&3Class Weapon: &b&lEidolon'
+      - '&7Harmonizes Light & Dark forms.'
+      - ''
+      - '&3✦ &f+11.0 Damage &8| &f+1.0 Block Reach'
+      - '&3✦ &f+12% Speed &8| &f+4 Max HP'
+      - '&8&m────────────────────────────'
+    enchants:
+      SHARPNESS: 6
+      KNOCKBACK: 2
+      SWEEPING_EDGE: 4
+      UNBREAKING: 5
+      MENDING: 1
+    attributes:
+      ATTACK_DAMAGE:
+        amount: 11.0
+        operation: ADD_NUMBER
+        slot: HAND
+      ATTACK_SPEED:
+        amount: -2.0
+        operation: ADD_NUMBER
+        slot: HAND
+      ENTITY_INTERACTION_RANGE:
+        amount: 1.0
+        operation: ADD_NUMBER
+        slot: HAND
+      MOVEMENT_SPEED:
+        amount: 0.12
+        operation: ADD_SCALAR
+        slot: HAND
+      MAX_HEALTH:
+        amount: 4.0
+        operation: ADD_NUMBER
+        slot: HAND
+  # === END CLASS MYTHIC WEAPONS ===
 
 # The energy types that skills can use.
 # The charging is the type of charging method the energy uses.
